@@ -702,7 +702,7 @@
   /* ---------- Bottom navigation, like Meli-Melo ---------- */
   body{padding-bottom:calc(88px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
   .nav-links{
-    position:fixed; left:0; right:0; bottom:var(--safari-bottom,0px); z-index:9999;
+    position:fixed; left:0; right:0; bottom:0; z-index:9999;
     width:100%; max-width:100vw; visibility:visible; opacity:1;
     transform:translateZ(0); -webkit-transform:translateZ(0);
     display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2px;
@@ -721,8 +721,8 @@
   .nav-signin-mobile{display:none !important}
   .burger{display:none !important}
   .btn-signin{display:inline-flex !important}
-  .booking-nextbar{bottom:calc(74px + var(--safari-bottom,0px) + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
-  .toast{bottom:calc(96px + var(--safari-bottom,0px) + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+  .booking-nextbar{bottom:calc(74px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+  .toast{bottom:calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
   @media (max-width:640px){
     .nav-links a{font-size:.68rem; min-height:56px}
     .nav-links a svg{width:21px; height:21px; flex-basis:21px}
@@ -736,16 +736,6 @@
 <header>
   <div class="wrap nav">
     <span aria-hidden="true" style="margin-right:auto"></span>
-    <nav class="nav-links" id="navLinks" aria-label="Main navigation">
-      <a href="#home" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></svg><span>Home</span></a>
-      <a href="#about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.2-6 8-6s6.5 2 8 6"/></svg><span>About</span></a>
-      <a href="#portfolio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 15-4.5-4.5L9 18"/></svg><span>Portfolio</span></a>
-      <a href="#services"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="14" r="3.6"/></svg><span>Services</span></a>
-      <button class="nav-signin-mobile" id="signInBtnMobile" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-        <span id="signInLabelMobile">Sign In</span>
-      </button>
-    </nav>
     <button class="btn btn-signin" id="signInBtn" type="button" aria-label="Sign in as Steeve">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
       <span id="signInLabel">Sign In</span>
@@ -3085,24 +3075,6 @@ onSnapshot(
 renderOptions();
 updateAvailabilityUI();
 updateBookingNext();
-// Keep the page fixed to the phone width and keep bottom navigation visible above Safari's toolbar
-(function(){
-  var nav = document.getElementById('navLinks');
-  if (nav && nav.parentElement !== document.body) document.body.appendChild(nav);
-  function updateSafariBottom(){
-    var vv = window.visualViewport;
-    var hidden = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
-    if (hidden > 140) hidden = 0;
-    document.documentElement.style.setProperty('--safari-bottom', Math.round(hidden) + 'px');
-  }
-  updateSafariBottom();
-  window.addEventListener('resize', updateSafariBottom);
-  window.addEventListener('orientationchange', updateSafariBottom);
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', updateSafariBottom);
-    window.visualViewport.addEventListener('scroll', updateSafariBottom);
-  }
-})();
 // Gentle reveal on scroll
 var revealEls = document.querySelectorAll('.reveal');
 if ('IntersectionObserver' in window) {
@@ -3119,5 +3091,15 @@ if ('IntersectionObserver' in window) {
   revealEls.forEach(function(el){ el.classList.add('in'); });
 }
 </script>
+    <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+      <a href="#home" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></svg><span>Home</span></a>
+      <a href="#about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.2-6 8-6s6.5 2 8 6"/></svg><span>About</span></a>
+      <a href="#portfolio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 15-4.5-4.5L9 18"/></svg><span>Portfolio</span></a>
+      <a href="#services"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="14" r="3.6"/></svg><span>Services</span></a>
+      <button class="nav-signin-mobile" id="signInBtnMobile" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        <span id="signInLabelMobile">Sign In</span>
+      </button>
+    </nav>
 </body>
 </html>
