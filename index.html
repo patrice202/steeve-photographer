@@ -30,10 +30,10 @@
     --sans:"Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth; width:100%; max-width:100%; overflow-x:hidden; overflow-x:clip; scrollbar-width:none; -ms-overflow-style:none}
+  html{scroll-behavior:smooth; width:100%; max-width:100%; scrollbar-width:none; -ms-overflow-style:none}
   html::-webkit-scrollbar,body::-webkit-scrollbar{width:0; height:0; display:none}
   body{
-    width:100%; max-width:100%; overflow-x:hidden; overflow-x:clip;
+    width:100%; max-width:100%; position:relative;
     margin:0; font-family:var(--sans); color:var(--ink); background:var(--white);
     -webkit-font-smoothing:antialiased;
     padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
@@ -371,10 +371,10 @@
   .btn-mini.danger{border-color:#B3261E; color:#B3261E}
   .btn-mini.danger.confirm{background:#B3261E; color:#fff}
   .booking-nextbar{
-    position:sticky; bottom:0; z-index:20; background:#fff;
-    border-top:1px solid var(--line); padding:14px 0;
-    padding-bottom:calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
-    margin-top:22px;
+    position:fixed; left:12px; right:12px;
+    bottom:calc(86px + env(safe-area-inset-bottom,0px));
+    z-index:10000; background:transparent;
+    border-top:0; padding:0; margin:0;
   }
   .btn-next{width:100%; min-height:58px; border:0; border-radius:14px;
     background:var(--blue); color:#fff; font-size:1.08rem; font-weight:700}
@@ -665,8 +665,15 @@
     .about-copy .chip{padding:6px 8px; font-size:.64rem; gap:4px}
     .about-copy .chip svg{width:12px; height:12px}
     .service-grid{grid-template-columns:1fr 1fr; gap:clamp(10px,3vw,24px)}
-    .service-card{padding:clamp(16px,4vw,32px)}
-    .steps{grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(10px,3vw,28px)}
+    .service-card{padding:clamp(14px,3.5vw,32px); border-radius:14px}
+    .service-icon{width:clamp(36px,9vw,62px); height:clamp(36px,9vw,62px); border-radius:11px; margin-bottom:12px}
+    .service-icon svg{width:clamp(19px,5vw,32px); height:clamp(19px,5vw,32px)}
+    .service-card h3{font-size:clamp(.95rem,4vw,1.75rem); line-height:1.15; margin-bottom:7px; overflow-wrap:break-word}
+    .service-card p{font-size:clamp(.68rem,2.7vw,1.02rem); line-height:1.5}
+    .steps{grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(10px,3vw,28px); margin-top:32px; padding-top:28px}
+    .step-num{font-size:clamp(1.15rem,5vw,2rem); margin-bottom:7px}
+    .step h3{font-size:clamp(.72rem,3vw,1.08rem); line-height:1.25; margin-bottom:5px}
+    .step p{font-size:clamp(.64rem,2.6vw,.98rem); line-height:1.45}
   }
   @media (max-width:1024px){
     .nav{gap:14px}
@@ -707,7 +714,6 @@
     .portfolio-page{padding:32px 0 60px}
     .portfolio-top{flex-direction:column; align-items:stretch}
     .btn-back{width:100%}
-    .service-card{padding:32px 26px}
     .footer-row{flex-direction:column; align-items:flex-start}
   }
   /* ---------- Bottom navigation, like Meli-Melo ---------- */
@@ -732,7 +738,6 @@
   .nav-signin-mobile{display:none !important}
   .burger{display:none !important}
   .btn-signin{display:inline-flex !important}
-  .booking-nextbar{bottom:calc(74px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
   .toast{bottom:calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
   @media (max-width:640px){
     body{padding-bottom:calc(164px + env(safe-area-inset-bottom,0px))}
@@ -740,13 +745,26 @@
       bottom:calc(76px + env(safe-area-inset-bottom,0px));
       padding-bottom:8px;
     }
-    .booking-nextbar{bottom:calc(154px + env(safe-area-inset-bottom,0px))}
+    .booking-nextbar{bottom:calc(158px + env(safe-area-inset-bottom,0px))}
     .toast{bottom:calc(176px + env(safe-area-inset-bottom,0px))}
     .nav-links a{font-size:.68rem; min-height:56px}
     .nav-links a svg{width:21px; height:21px; flex-basis:21px}
     .btn-signin{padding:9px 12px; font-size:.82rem; min-height:42px}
     .btn-book{padding:9px 12px; font-size:.82rem; min-height:42px}
     .nav{gap:8px; min-height:58px}
+  }
+  @media (max-width:640px){
+    .section-head{margin-bottom:28px}
+    .section-head h2,#services h2{font-size:1.9rem; line-height:1.15}
+    .service-grid{gap:12px}
+    .service-card{padding:18px 16px; border-radius:16px; min-width:0}
+    .service-icon{width:44px; height:44px; border-radius:12px; margin-bottom:14px}
+    .service-icon svg{width:23px; height:23px}
+    .service-card h3{font-size:1.08rem; line-height:1.2; margin-bottom:8px; overflow-wrap:normal; word-break:normal}
+    .service-card p{font-size:.82rem; line-height:1.55}
+    .step-num{font-size:1.25rem}
+    .step h3{font-size:.82rem}
+    .step p{font-size:.74rem; line-height:1.5}
   }
 </style>
 </head>
@@ -3121,3 +3139,4 @@ if ('IntersectionObserver' in window) {
     </nav>
 </body>
 </html>
+ 
