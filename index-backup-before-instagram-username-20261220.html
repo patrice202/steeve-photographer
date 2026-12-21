@@ -1,0 +1,2692 @@
+<!DOCTYPE html>
+<!-- Steeve Photographer Website - COMPLETE CODE v11
+     Firebase: official modular SDK 10.12.2, exactly as shown in the
+     Firebase console. One single module script below, with
+     every import at the top and one single initialization.
+     Test with VS Code Live Server: 127.0.0.1:5500/index.html -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="description" content="Steeve Photographer — Miami videographer and photographer based in Miami, FL. View his work and book through Instagram @steeve_phtg." />
+<link rel="icon" href="data:," />
+<title>Steeve Photographer — Miami Videographer &amp; Photographer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --blue:#1C5686;          /* exact blue sampled from the reference photo */
+    --blue-dark:#123A5C;
+    --blue-deep:#0C2A44;
+    --blue-tint:#EAF2F8;
+    --blue-soft:#D7E7F2;
+    --ink:#14202B;
+    --muted:#4C6070;
+    --white:#FFFFFF;
+    --line:#D9E4EC;
+    --serif:"Playfair Display", Georgia, "Times New Roman", serif;
+    --sans:"Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:var(--sans); color:var(--ink); background:var(--white);
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  img{display:block; max-width:100%; height:auto}
+  a{color:inherit}
+  button{font-family:inherit; cursor:pointer}
+  .wrap{width:min(1180px,100% - 40px); margin-inline:auto}
+  section{scroll-margin-top:84px}
+  /* ---------- Header ---------- */
+  header{
+    position:sticky; top:0; z-index:50; background:var(--white);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex; align-items:center; gap:28px; min-height:72px}
+  .brand{display:flex; align-items:center; gap:12px; text-decoration:none; margin-right:auto; padding-block:8px}
+  .brand-mark{
+    width:44px; height:44px; flex:0 0 44px; border-radius:50%;
+    background:var(--blue); color:#fff; display:grid; place-items:center;
+  }
+  .brand-mark svg{width:24px; height:24px}
+  .brand-name{font-family:var(--serif); font-weight:700; font-size:1.22rem; line-height:1.1; color:var(--ink)}
+  .brand-sub{font-size:.78rem; font-weight:600; letter-spacing:.04em; color:var(--blue)}
+  .nav-links{display:flex; align-items:center; gap:6px}
+  .nav-links a{
+    text-decoration:none; font-weight:500; font-size:.98rem; color:var(--ink);
+    padding:12px 14px; border-radius:999px;
+  }
+  .nav-links a:hover{background:var(--blue-tint); color:var(--blue-dark)}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:10px;
+    min-height:52px; padding:14px 28px; border-radius:8px; border:2px solid transparent;
+    font-weight:600; font-size:1rem; text-decoration:none; white-space:nowrap; transition:background .18s ease, color .18s ease, border-color .18s ease;
+  }
+  .btn svg{width:20px; height:20px; flex:0 0 20px}
+  .btn-book{background:var(--blue); color:#fff; min-height:48px; padding:12px 24px}
+  .btn-book:hover{background:var(--blue-dark)}
+  .burger{
+    display:none; width:48px; height:48px; border:1px solid var(--line); border-radius:10px;
+    background:#fff; color:var(--blue-dark); place-items:center;
+  }
+  .burger svg{width:24px; height:24px}
+  .btn-signin{background:#fff; color:var(--blue-dark); border-color:var(--blue); min-height:48px; padding:12px 20px}
+  .btn-signin:hover{background:var(--blue-tint)}
+  .btn-signin.signed-in{background:var(--blue); color:#fff}
+  .btn-signin.signed-in:hover{background:var(--blue-dark)}
+  .nav-signin-mobile{display:none}
+  .btn:focus-visible, .nav-links a:focus-visible, .burger:focus-visible,
+  .delete-photo:focus-visible, .signin-close:focus-visible{
+    outline:3px solid var(--blue); outline-offset:3px;
+  }
+  /* ---------- Hero (model layout, exact blue instead of beige) ---------- */
+  .hero{
+    background:
+      radial-gradient(900px 520px at 88% -10%, rgba(255,255,255,.16), rgba(255,255,255,0) 60%),
+      var(--blue);
+    color:#fff; overflow:hidden;
+  }
+  .hero-grid{
+    display:grid; grid-template-columns:1.05fr .95fr; gap:56px; align-items:center;
+    padding:72px 0 84px;
+  }
+  .hero-pill{
+    display:inline-flex; align-items:center; gap:8px; padding:9px 16px;
+    border:1px solid rgba(255,255,255,.45); border-radius:999px;
+    font-size:.86rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase;
+  }
+  .hero-pill svg{width:16px; height:16px}
+  h1{
+    font-family:var(--serif); font-weight:600; letter-spacing:-.01em;
+    font-size:clamp(3rem,7.2vw,5.4rem); line-height:1.04; margin:26px 0 22px;
+  }
+  .hero-lede{font-size:clamp(1.05rem,1.6vw,1.22rem); line-height:1.65; color:#E3EFF8; max-width:34rem; margin:0 0 36px}
+  .hero-lede strong{color:#fff}
+  .hero-actions{display:flex; flex-wrap:wrap; gap:16px}
+  .btn-light{background:#fff; color:var(--blue-dark)}
+  .btn-light:hover{background:var(--blue-soft)}
+  .btn-outline{border-color:rgba(255,255,255,.75); color:#fff; background:transparent}
+  .btn-outline:hover{background:rgba(255,255,255,.14); border-color:#fff}
+  .hero-meta{
+    display:flex; flex-wrap:wrap; gap:12px 28px; margin-top:44px; padding-top:26px;
+    border-top:1px solid rgba(255,255,255,.28); font-size:.95rem; font-weight:500; color:#DCEBF5;
+  }
+  .hero-meta span,.hero-meta a{display:inline-flex; align-items:center; gap:9px}
+  .hero-meta a{color:#fff; text-decoration:none; cursor:pointer}
+  .hero-meta a:hover,.hero-meta a:focus-visible{text-decoration:underline; text-underline-offset:4px}
+  .hero-meta svg{width:19px; height:19px; color:#fff}
+  .hero-photo{position:relative; justify-self:end; width:min(460px,100%)}
+  .hero-photo img{
+    width:100%; height:auto; aspect-ratio:1312/1632; object-fit:contain;
+    background:#fff; border-radius:18px;
+    box-shadow:0 30px 60px rgba(6,32,54,.42);
+  }
+  /* ---------- Sections ---------- */
+  .section{padding:88px 0}
+  .section-head{max-width:42rem; margin-bottom:48px}
+  .section-head.center{margin-inline:auto; text-align:center}
+  .kicker{
+    font-size:.82rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--blue);
+    margin:0 0 14px;
+  }
+  h2{font-family:var(--serif); font-weight:600; font-size:clamp(2.1rem,4.4vw,3.1rem); line-height:1.12; margin:0 0 16px}
+  .section-head p{color:var(--muted); font-size:1.06rem; line-height:1.65; margin:0}
+  /* About */
+  .about-grid{display:grid; grid-template-columns:.85fr 1.15fr; gap:64px; align-items:center}
+  .about-photo{position:relative; justify-self:center; width:min(360px,86vw)}
+  .about-photo img{
+    width:100%; height:min(360px,86vw); aspect-ratio:1/1; object-fit:cover; border-radius:50%;
+    border:8px solid var(--blue); box-shadow:0 24px 48px rgba(18,58,92,.25);
+  }
+  .about-photo::after{
+    content:""; position:absolute; inset:-20px; border:2px dashed var(--blue-soft); border-radius:50%;
+  }
+  .about-copy p{color:var(--muted); font-size:1.08rem; line-height:1.75; margin:0 0 18px}
+  .about-copy p strong{color:var(--ink)}
+  .about-photo img{
+    object-position:center 30%;
+    animation:about-ball-glow 2.6s ease-in-out infinite;
+  }
+  .about-photo img{position:relative; z-index:1}
+  .about-photo::before{
+    content:""; position:absolute; inset:-72px; z-index:0; pointer-events:none;
+    border-radius:50%;
+    background:
+      radial-gradient(circle, rgba(255,224,102,.62) 0 34%, rgba(255,183,0,.34) 49%, rgba(255,183,0,0) 72%),
+      repeating-conic-gradient(from 0deg, rgba(255,196,0,.48) 0deg 5deg, rgba(255,196,0,0) 5deg 14deg);
+    -webkit-mask:radial-gradient(circle, transparent 0 47%, #000 52%, transparent 74%);
+    mask:radial-gradient(circle, transparent 0 47%, #000 52%, transparent 74%);
+    filter:blur(3px);
+    animation:about-sun-rays 18s linear infinite;
+  }
+  .about-photo::after{animation:about-ball-ring 2.6s ease-in-out infinite}
+  @keyframes about-ball-glow{
+    0%,100%{box-shadow:0 24px 48px rgba(18,58,92,.25), 0 0 24px rgba(255,196,0,.55), 0 0 58px rgba(255,183,0,.34)}
+    50%{box-shadow:0 24px 54px rgba(18,58,92,.30), 0 0 42px rgba(255,205,36,.88), 0 0 96px rgba(255,183,0,.58)}
+  }
+  @keyframes about-sun-rays{
+    from{transform:rotate(0deg) scale(1); opacity:.78}
+    50%{opacity:1}
+    to{transform:rotate(360deg) scale(1); opacity:.78}
+  }
+  @keyframes about-ball-ring{
+    0%,100%{opacity:.48; transform:scale(1); filter:drop-shadow(0 0 2px rgba(255,196,0,.45))}
+    50%{opacity:1; transform:scale(1.018); filter:drop-shadow(0 0 10px rgba(255,196,0,.95))}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .about-photo img,.about-photo::before,.about-photo::after{animation:none}
+  }
+  .about-editor{
+    margin-top:52px; background:var(--blue-tint); border:1.5px dashed var(--blue);
+    border-radius:18px; padding:28px;
+  }
+  .about-editor h3{font-family:var(--serif); font-size:1.55rem; font-weight:600; color:var(--blue-dark); margin:0 0 8px}
+  .about-editor-copy{color:var(--muted); line-height:1.65; margin:0 0 24px}
+  .about-editor-grid{display:grid; grid-template-columns:220px 1fr; gap:28px; align-items:start}
+  .about-editor-preview{text-align:center}
+  .about-editor-preview img{
+    width:200px; height:200px; margin:0 auto 16px; object-fit:cover; object-position:center 30%;
+    border-radius:50%; border:6px solid var(--blue); background:#fff;
+    box-shadow:0 16px 34px rgba(18,58,92,.22);
+  }
+  .about-editor textarea.field-input{min-height:190px; resize:vertical; line-height:1.65}
+  .about-editor-actions{display:flex; flex-wrap:wrap; gap:12px; align-items:center}
+  .about-editor-status{font-weight:600; line-height:1.55; margin:16px 0 0}
+  .about-editor-status:empty{display:none}
+  .about-editor-status.success{color:#1E7A34}
+  .about-editor-status.error{color:#B3261E}
+  @media (max-width:760px){
+    .about-editor{padding:22px}
+    .about-editor-grid{grid-template-columns:1fr}
+  }
+  .chips{display:flex; flex-wrap:wrap; gap:12px; margin-top:28px}
+  .chip{
+    display:inline-flex; align-items:center; gap:9px; min-height:46px; padding:11px 18px;
+    border:1.5px solid var(--line); border-radius:999px; text-decoration:none;
+    font-weight:600; font-size:.95rem; color:var(--blue-dark); background:#fff;
+  }
+  .chip svg{width:19px; height:19px; color:var(--blue)}
+  a.chip:hover{border-color:var(--blue); background:var(--blue-tint)}
+  /* Portfolio page (separate view, light staggered 3-column grid like the reference) */
+  [hidden]{display:none !important}
+  .portfolio-page{background:#FFFFFF; color:var(--ink); min-height:calc(100vh - 72px); padding:44px 0 76px}
+  .portfolio-top{display:flex; flex-wrap:wrap; align-items:flex-end; gap:20px 36px; margin-bottom:36px}
+  .portfolio-head{margin-right:auto}
+  .portfolio-head .kicker{color:var(--blue); margin-bottom:10px}
+  .portfolio-head h2{margin:0 0 10px; color:var(--blue)}
+  .portfolio-head p{color:var(--muted); font-size:1.05rem; line-height:1.65; margin:0; max-width:34rem}
+  .btn-back{background:var(--blue); color:#fff; min-height:52px}
+  .btn-back:hover{background:var(--blue-dark)}
+  /* 3 large columns at every width; the middle column starts lower (staggered) */
+  .masonry{display:grid; grid-template-columns:repeat(3,1fr); gap:36px; align-items:start}
+  .portfolio-col{display:flex; flex-direction:column; gap:40px; min-width:0}
+  .portfolio-col:nth-child(2){margin-top:52px}
+  .work-item{
+    display:block; width:100%; border:1px solid #E8E8E8; background:#fff; padding:0; margin:0;
+    border-radius:4px; overflow:hidden;
+    box-shadow:0 2px 10px rgba(20,32,43,.10), 0 1px 3px rgba(20,32,43,.08);
+    transition:transform .22s ease, box-shadow .22s ease;
+  }
+  /* Whole photo, natural proportions — never aggressively cropped */
+  .work-item img{width:100%; height:auto; border-radius:4px}
+  .work-item:hover{
+    transform:translateY(-3px);
+    box-shadow:0 10px 24px rgba(20,32,43,.14), 0 2px 6px rgba(20,32,43,.10);
+  }
+  .work-item:focus-visible{outline:3px solid var(--blue); outline-offset:3px}
+  .portfolio-note{text-align:center; color:var(--muted); margin:44px auto 0; max-width:36rem; line-height:1.65}
+  .portfolio-note a{color:var(--blue); font-weight:700}
+  .portfolio-cta{text-align:center; margin-top:28px}
+  /* Services */
+  .services{background:var(--blue); color:#fff}
+  .services .kicker{color:#B9D6EA}
+  .services .section-head p{color:#DCEBF5}
+  .service-grid{display:grid; grid-template-columns:1fr 1fr; gap:28px}
+  .service-card{
+    background:#fff; color:var(--ink); border-radius:18px; padding:40px 38px;
+    box-shadow:0 24px 48px rgba(6,32,54,.28);
+  }
+  .service-icon{
+    width:62px; height:62px; border-radius:16px; background:var(--blue-tint); color:var(--blue);
+    display:grid; place-items:center; margin-bottom:24px;
+  }
+  .service-icon svg{width:32px; height:32px}
+  .service-card h3{font-family:var(--serif); font-size:1.75rem; font-weight:600; margin:0 0 12px}
+  .service-card p{color:var(--muted); line-height:1.7; margin:0; font-size:1.02rem}
+  .steps{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:28px; margin-top:56px;
+    padding-top:48px; border-top:1px solid rgba(255,255,255,.28);
+  }
+  .step-num{
+    font-family:var(--serif); font-style:italic; font-size:2rem; color:#B9D6EA; line-height:1; margin-bottom:12px;
+  }
+  .step h3{margin:0 0 8px; font-size:1.08rem}
+  .step p{margin:0; color:#DCEBF5; line-height:1.65; font-size:.98rem}
+  /* Contact */
+  .contact{text-align:center}
+  .contact h2{font-size:clamp(2.4rem,5.4vw,3.8rem)}
+  .contact p{color:var(--muted); font-size:1.1rem; line-height:1.7; max-width:36rem; margin:0 auto 36px}
+  .btn-blue{background:var(--blue); color:#fff; min-height:58px; padding:16px 34px; font-size:1.05rem}
+  .btn-blue:hover{background:var(--blue-dark)}
+  .contact-handle{margin-top:20px; font-weight:600; color:var(--blue-dark)}
+  .contact-handle a{color:var(--blue)}
+  footer{background:var(--blue-deep); color:#CFE4F2; padding:44px 0}
+  .footer-row{display:flex; flex-wrap:wrap; gap:18px 36px; align-items:center; justify-content:space-between}
+  .footer-brand{font-family:var(--serif); font-size:1.25rem; color:#fff}
+  footer nav{display:flex; flex-wrap:wrap; gap:6px}
+  footer nav a{text-decoration:none; padding:10px 12px; border-radius:8px; font-weight:500}
+  footer nav a:hover{background:rgba(255,255,255,.1); color:#fff}
+  .footer-small{width:100%; font-size:.88rem; color:#9DBFD6; border-top:1px solid rgba(255,255,255,.16); padding-top:20px}
+  /* ---------- Booking flow (PocketSuite style, white + blue #1C5686) ---------- */
+  .booking-page{background:#fff; color:var(--ink); min-height:calc(100vh - 72px)}
+  .booking-shell{width:min(680px,100% - 32px); margin-inline:auto; padding:18px 0 110px}
+  .booking-top{display:flex; align-items:center; gap:12px; padding:10px 0 18px}
+  .booking-back{
+    width:48px; height:48px; flex:0 0 48px; border-radius:50%;
+    border:1px solid var(--line); background:#fff; color:var(--blue-dark);
+    display:grid; place-items:center;
+  }
+  .booking-back svg{width:22px; height:22px}
+  .booking-back:hover{background:var(--blue-tint)}
+  .booking-title{font-family:var(--serif); font-size:1.7rem; font-weight:600; margin:0; margin-right:auto; color:var(--ink)}
+  .cart-wrap{position:relative; width:48px; height:48px; flex:0 0 48px; display:grid; place-items:center; color:var(--blue-dark)}
+  .cart-wrap svg{width:26px; height:26px}
+  .cart-badge{
+    position:absolute; top:2px; right:0; min-width:22px; height:22px; padding:0 6px;
+    border-radius:999px; background:var(--blue); color:#fff;
+    font-size:.78rem; font-weight:700; display:none; place-items:center;
+  }
+  .cart-badge.show{display:grid}
+  .booking-tools{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:18px}
+  .btn-tool{
+    min-height:48px; padding:12px 18px; border-radius:999px;
+    border:1.5px solid var(--blue); background:#fff; color:var(--blue-dark);
+    font-weight:700; font-size:.95rem;
+  }
+  .btn-tool:hover{background:var(--blue-tint)}
+  .btn-tool.solid{background:var(--blue); color:#fff}
+  .btn-tool.solid:hover{background:var(--blue-dark)}
+  .booking-status{font-weight:600; line-height:1.55; margin:0 0 14px}
+  .booking-status:empty{display:none}
+  .booking-status.success{color:#1E7A34}
+  .booking-status.error{color:#B3261E}
+  .option-list{display:flex; flex-direction:column; gap:14px}
+  .option-card{
+    position:relative; text-align:left; width:100%;
+    background:#fff; border:1.5px solid var(--line); border-radius:16px;
+    padding:20px; display:flex; gap:16px; align-items:flex-start;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  .option-card:hover{border-color:var(--blue-soft)}
+  .option-card.selected{border-color:var(--blue); border-width:2.5px; box-shadow:0 10px 26px rgba(28,86,134,.16)}
+  .option-main{flex:1; min-width:0}
+  .option-name{font-size:1.12rem; font-weight:700; margin:0 0 4px; color:var(--ink)}
+  .option-price{font-size:1.05rem; font-weight:700; color:var(--blue); margin:0 0 4px}
+  .option-meta{font-size:.92rem; color:var(--muted); margin:0 0 10px; font-weight:500}
+  .option-desc{font-size:.96rem; line-height:1.55; color:var(--muted); margin:0;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+  .option-desc.expanded{-webkit-line-clamp:unset; overflow:visible}
+  .show-more{background:none; border:0; padding:8px 0 0; color:var(--blue); font-weight:700; font-size:.92rem}
+  .option-photo{width:76px; height:76px; flex:0 0 76px; border-radius:50%; object-fit:cover; border:3px solid var(--blue-tint)}
+  .option-admin{display:none; gap:10px; margin-top:14px; flex-wrap:wrap}
+  body.signed-in .option-admin{display:flex}
+  .btn-mini{min-height:44px; padding:10px 18px; border-radius:999px; font-weight:700; font-size:.92rem;
+    border:1.5px solid var(--blue); background:#fff; color:var(--blue-dark)}
+  .btn-mini:hover{background:var(--blue-tint)}
+  .btn-mini.danger{border-color:#B3261E; color:#B3261E}
+  .btn-mini.danger.confirm{background:#B3261E; color:#fff}
+  .booking-nextbar{
+    position:sticky; bottom:0; z-index:20; background:#fff;
+    border-top:1px solid var(--line); padding:14px 0;
+    padding-bottom:calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    margin-top:22px;
+  }
+  .btn-next{width:100%; min-height:58px; border:0; border-radius:14px;
+    background:var(--blue); color:#fff; font-size:1.08rem; font-weight:700}
+  .btn-next:hover:not(:disabled){background:var(--blue-dark)}
+  .btn-next:disabled{background:#C9D6E1; color:#5B7183; cursor:not-allowed}
+  .cal-head{display:flex; align-items:center; gap:10px; margin-bottom:16px}
+  .cal-month{font-family:var(--serif); font-size:1.45rem; font-weight:600; margin:0; margin-right:auto}
+  .cal-nav{width:48px; height:48px; border-radius:50%; border:1px solid var(--line);
+    background:#fff; color:var(--blue-dark); display:grid; place-items:center}
+  .cal-nav svg{width:20px; height:20px}
+  .cal-nav:hover{background:var(--blue-tint)}
+  .cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:6px}
+  .cal-dow{text-align:center; font-size:.8rem; font-weight:700; color:var(--muted); padding:8px 0; text-transform:uppercase; letter-spacing:.06em}
+  .cal-day{
+    aspect-ratio:1/1; min-height:44px; border:0; border-radius:50%; background:transparent;
+    font-size:1rem; font-weight:600; color:var(--ink); display:grid; place-items:center;
+  }
+  .cal-day:hover:not(:disabled):not(.selected){background:var(--blue-tint)}
+  .cal-day:disabled{color:#B9C6D1; cursor:not-allowed}
+  .cal-day.today{box-shadow:inset 0 0 0 2px var(--blue-soft)}
+  .cal-day.selected{background:var(--blue); color:#fff}
+  .cal-empty{aspect-ratio:1/1}
+  .time-date{font-size:1.05rem; font-weight:600; color:var(--blue-dark); margin:0 0 20px}
+  .time-group{margin-bottom:24px}
+  .time-group h3{font-size:1rem; font-weight:700; margin:0 0 12px; color:var(--ink)}
+  .time-slots{display:flex; flex-wrap:wrap; gap:10px}
+  .time-slot{
+    min-height:52px; padding:13px 20px; border-radius:999px;
+    border:1.5px solid var(--line); background:#fff; color:var(--ink);
+    font-weight:600; font-size:1rem;
+  }
+  .time-slot:hover{border-color:var(--blue)}
+  .time-slot.selected{background:var(--blue); border-color:var(--blue); color:#fff}
+  .summary-card{background:var(--blue-tint); border:1.5px solid var(--blue-soft);
+    border-radius:16px; padding:20px; margin-bottom:24px}
+  .summary-card h3{margin:0 0 12px; font-family:var(--serif); font-size:1.35rem; color:var(--blue-dark)}
+  .summary-row{display:flex; justify-content:space-between; gap:18px; padding:7px 0; font-size:.99rem}
+  .summary-row span:first-child{color:var(--muted); font-weight:600}
+  .summary-row span:last-child{font-weight:700; text-align:right}
+  .booking-form .field-input{margin-bottom:16px}
+  .confirm-icon{width:76px; height:76px; margin:12px auto 18px; border-radius:50%;
+    background:var(--blue); color:#fff; display:grid; place-items:center}
+  .confirm-icon svg{width:38px; height:38px}
+  .confirm-center{text-align:center}
+  .confirm-center h3{font-family:var(--serif); font-size:1.8rem; margin:0 0 10px; color:var(--blue-dark)}
+  .confirm-center p{color:var(--muted); line-height:1.65; margin:0 auto 24px; max-width:28rem}
+  .bookings-received{margin-bottom:26px}
+  .bookings-received h3{font-family:var(--serif); font-size:1.4rem; color:var(--blue-dark); margin:0 0 6px}
+  .bookings-received>p{color:var(--muted); margin:0 0 14px; line-height:1.55}
+  .booking-item{border:1.5px solid var(--line); border-radius:14px; padding:16px 18px; margin-bottom:12px}
+  .booking-item strong{color:var(--blue-dark)}
+  .booking-item p{margin:4px 0; color:var(--muted); line-height:1.55; font-size:.96rem; overflow-wrap:anywhere}
+  .empty-note{color:var(--muted); line-height:1.6; border:1.5px dashed var(--line);
+    border-radius:14px; padding:20px; text-align:center}
+  .edit-overlay{position:fixed; inset:0; z-index:115; display:none; place-items:center;
+    background:rgba(8,30,49,.72); padding:20px; overflow-y:auto}
+  .edit-overlay.open{display:grid}
+  .edit-card{position:relative; width:min(460px,100%); background:#fff; border-radius:20px;
+    padding:32px 28px 28px; box-shadow:0 30px 70px rgba(6,32,54,.45)}
+  .edit-card h2{font-size:1.7rem; margin:0 0 22px; color:var(--blue-dark)}
+  .edit-actions{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:6px}
+  .edit-actions .btn{width:100%}
+  @media (max-width:640px){
+    .booking-title{font-size:1.4rem}
+    .option-card{padding:18px 16px}
+    .option-photo{width:64px; height:64px; flex-basis:64px}
+    .cal-day{min-height:42px; font-size:.95rem}
+    .time-slot{flex:1 1 calc(50% - 10px)}
+  }
+  /* My Availability (Steeve) */
+  .avail-reminder{
+    background:var(--blue-tint); border:1.5px dashed var(--blue); border-radius:16px;
+    padding:20px; margin-bottom:20px;
+  }
+  .avail-reminder h3{font-family:var(--serif); font-size:1.35rem; color:var(--blue-dark); margin:0 0 8px}
+  .avail-reminder p{color:var(--muted); line-height:1.6; margin:0 0 16px}
+  .btn-tool.danger{border-color:#B3261E; color:#B3261E}
+  .btn-tool.danger:hover{background:#FDECEA}
+  .cal-day{position:relative}
+  .cal-day.has-availability::after{
+    content:""; position:absolute; bottom:6px; left:50%; transform:translateX(-50%);
+    width:6px; height:6px; border-radius:50%; background:var(--blue);
+  }
+  .cal-day.selected.has-availability::after{background:#fff}
+  .cal-day.marked-unavailable{color:#9AA9B5; text-decoration:line-through}
+  .avail-intro{color:var(--muted); line-height:1.65; margin:0 0 20px}
+  .avail-note{color:var(--muted); line-height:1.6; margin:16px 0 0; text-align:center}
+  .avail-actions{display:flex; flex-wrap:wrap; gap:10px; margin:4px 0 18px}
+  .avail-list{margin-top:32px}
+  .avail-item{
+    display:block; width:100%; text-align:left; border:1.5px solid var(--line);
+    border-radius:14px; padding:16px 18px; margin-bottom:12px; background:#fff;
+  }
+  .avail-item:hover{border-color:var(--blue)}
+  .avail-item strong{color:var(--blue-dark)}
+  .avail-item p{margin:4px 0 0; color:var(--muted); line-height:1.55; font-size:.96rem}
+  .avail-save{margin-top:2px}
+  /* Lightbox */
+  .lightbox{
+    position:fixed; inset:0; z-index:100; display:none; place-items:center;
+    background:rgba(8,30,49,.92); padding:24px;
+  }
+  .lightbox.open{display:grid}
+  .lightbox figure{margin:0; text-align:center; max-width:94vw}
+  .lightbox img{
+    width:min(640px,92vw); height:auto; max-height:82vh; object-fit:contain;
+    border-radius:12px; margin-inline:auto;
+  }
+  .lightbox figcaption{color:#DCEBF5; margin-top:20px; font-weight:500}
+  .lightbox figcaption a{color:#fff; font-weight:700}
+  .lightbox-close{
+    position:absolute; top:18px; right:18px; width:52px; height:52px; border-radius:50%;
+    border:1px solid rgba(255,255,255,.5); background:transparent; color:#fff;
+    display:grid; place-items:center;
+  }
+  .lightbox-close svg{width:24px; height:24px}
+  .lightbox-close:hover{background:rgba(255,255,255,.14)}
+  /* Sign In + Steeve admin (Portfolio) */
+  .admin-panel{
+    display:flex; flex-wrap:wrap; align-items:center; gap:20px 32px;
+    background:var(--blue-tint); border:1.5px dashed var(--blue); border-radius:16px;
+    padding:26px 28px; margin-bottom:36px;
+  }
+  .admin-panel.dragging{border-color:var(--blue-dark); background:var(--blue-soft)}
+  .admin-copy{margin-right:auto; max-width:36rem}
+  .admin-copy h3{font-family:var(--serif); font-size:1.55rem; font-weight:600; color:var(--blue-dark); margin:0 0 8px}
+  .admin-copy p{color:var(--muted); line-height:1.65; margin:0; font-size:.98rem}
+  .admin-actions{display:flex; flex-wrap:wrap; gap:12px}
+  .btn-add{background:var(--blue); color:#fff}
+  .btn-add:hover{background:var(--blue-dark)}
+  .btn-add:disabled{opacity:.65; cursor:wait}
+  .btn-signout{background:#fff; color:var(--blue-dark); border-color:var(--blue)}
+  .btn-signout:hover{background:var(--blue-soft); border-color:var(--blue-dark)}
+  .admin-status{width:100%; margin:0; font-weight:600; line-height:1.55}
+  .admin-status:empty{display:none}
+  .admin-status.success{color:#1E7A34}
+  .admin-status.error{color:#B3261E}
+  .work-wrap{position:relative; margin:0}
+  .work-wrap .work-item{margin:0}
+  .delete-photo{
+    position:absolute; top:10px; right:10px; z-index:2;
+    min-width:44px; height:44px; padding:0 12px; border-radius:999px;
+    border:1px solid rgba(255,255,255,.65); background:rgba(10,10,10,.72); color:#fff;
+    display:none; align-items:center; justify-content:center; gap:7px; font-weight:600; font-size:.92rem;
+  }
+  body.signed-in .delete-photo{display:inline-flex}
+  .delete-photo svg{width:19px; height:19px; flex:0 0 19px}
+  .delete-photo .del-label{display:none}
+  .delete-photo.confirm{background:#B3261E; border-color:#B3261E}
+  .delete-photo.confirm .del-label{display:inline}
+  .signin-overlay{
+    position:fixed; inset:0; z-index:110; display:none; place-items:center;
+    background:rgba(8,30,49,.72); padding:20px;
+  }
+  .signin-overlay.open{display:grid}
+  .signin-card{
+    position:relative; width:min(420px,100%); background:#fff; border-radius:20px;
+    padding:38px 34px 32px; text-align:center; box-shadow:0 30px 70px rgba(6,32,54,.45);
+  }
+  .signin-card.shake{animation:signin-shake .35s ease}
+  @keyframes signin-shake{
+    0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)}
+    55%{transform:translateX(8px)} 80%{transform:translateX(-4px)}
+  }
+  .signin-close{
+    position:absolute; top:14px; right:14px; width:44px; height:44px; border-radius:50%;
+    border:1px solid var(--line); background:#fff; color:var(--blue-dark);
+    display:grid; place-items:center;
+  }
+  .signin-close svg{width:20px; height:20px}
+  .signin-close:hover{background:var(--blue-tint)}
+  .signin-icon{
+    width:62px; height:62px; margin-inline:auto; border-radius:50%;
+    background:var(--blue-tint); color:var(--blue); display:grid; place-items:center;
+  }
+  .signin-icon svg{width:30px; height:30px}
+  .signin-card h2{font-size:2rem; margin:18px 0 26px}
+  .field-label{display:block; font-weight:700; color:var(--blue-dark); margin:0 0 8px; text-align:left}
+  .field-input{
+    width:100%; min-height:56px; padding:14px 16px; margin-bottom:18px;
+    font-family:inherit; font-size:1rem;
+    color:var(--ink); background:#fff; border:2px solid var(--line); border-radius:12px;
+  }
+  .field-input:focus{outline:none; border-color:var(--blue); box-shadow:0 0 0 4px var(--blue-tint)}
+  .password-wrap{position:relative; margin-bottom:18px}
+  .password-wrap .field-input{margin-bottom:0; padding-right:112px}
+  .password-toggle{
+    position:absolute; top:50%; right:8px; transform:translateY(-50%);
+    display:inline-flex; align-items:center; gap:6px; min-height:40px;
+    padding:8px 12px; border:1px solid var(--line); border-radius:9px;
+    background:var(--blue-tint); color:var(--blue-dark);
+    font-family:inherit; font-size:.9rem; font-weight:700;
+  }
+  .password-toggle:hover{border-color:var(--blue)}
+  .password-toggle:focus-visible{outline:none; border-color:var(--blue); box-shadow:0 0 0 4px var(--blue-tint)}
+  .password-toggle svg{width:19px; height:19px; flex:0 0 19px}
+  .caps-warning{margin:-8px 0 10px; color:#B3261E; font-weight:700; text-align:left}
+  .caps-warning[hidden]{display:none}
+  .signin-error{min-height:24px; margin:2px 0 2px; color:#B3261E; font-weight:600}
+  .signin-actions .btn:disabled{opacity:.65; cursor:wait}
+  .signin-actions{display:grid; grid-template-columns:1fr; margin-top:14px}
+  .signin-actions .btn{width:100%; min-height:54px; padding:14px 18px}
+  .toast{
+    position:fixed; left:50%; z-index:120; max-width:calc(100vw - 32px);
+    bottom:calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translate(-50%,16px); opacity:0; pointer-events:none;
+    display:flex; align-items:center; gap:16px;
+    background:var(--blue-deep); color:#fff; border-radius:14px; padding:14px 18px;
+    box-shadow:0 20px 44px rgba(6,32,54,.4); font-weight:500;
+    transition:opacity .22s ease, transform .22s ease;
+  }
+  .toast.show{opacity:1; transform:translate(-50%,0); pointer-events:auto}
+  .toast a{color:#fff; font-weight:700; white-space:nowrap}
+  .reveal{opacity:1; transform:none}
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .reveal{opacity:1; transform:none; transition:none}
+    .work-item{transition:none}
+    .work-item:hover{transform:none}
+    .signin-card.shake{animation:none}
+    .toast{transition:none}
+  }
+  /* ---------- Responsive ---------- */
+  @media (max-width:960px){
+    .hero-grid{grid-template-columns:1fr; gap:48px; padding:56px 0 72px}
+    .hero-photo{justify-self:center}
+    .about-grid{grid-template-columns:1fr; gap:52px}
+    .about-copy{text-align:center}
+    .about-copy .chips{justify-content:center}
+    .service-grid{grid-template-columns:1fr}
+    .steps{grid-template-columns:1fr; gap:32px}
+    .masonry{gap:24px}
+    .portfolio-col{gap:28px}
+    .portfolio-col:nth-child(2){margin-top:38px}
+  }
+  @media (max-width:1024px){
+    .nav{gap:14px}
+    .burger{display:grid}
+    .btn-signin{display:none}
+    .nav-signin-mobile{
+      display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+      background:none; border:0; border-radius:10px; cursor:pointer;
+      font-family:inherit; font-weight:700; font-size:1.05rem; color:var(--blue-dark);
+      padding:14px 16px;
+    }
+    .nav-signin-mobile svg{width:20px; height:20px; color:var(--blue)}
+    .nav-signin-mobile:hover{background:var(--blue-tint)}
+    .nav-links{
+      display:none; position:absolute; top:100%; left:0; right:0;
+      flex-direction:column; align-items:stretch; gap:2px;
+      background:#fff; border-bottom:1px solid var(--line);
+      padding:12px 20px 18px; box-shadow:0 24px 40px rgba(18,58,92,.16);
+    }
+    .nav-links.open{display:flex}
+    .nav-links a{padding:14px 16px; font-size:1.05rem}
+    .btn-book{padding:12px 18px}
+  }
+  @media (max-width:640px){
+    .wrap{width:calc(100% - 36px)}
+    .section{padding:64px 0}
+    .nav{gap:10px}
+    .brand{gap:9px}
+    .brand-name{font-size:.92rem; white-space:nowrap}
+    .btn-book{padding:12px 14px; font-size:.92rem}
+    .burger{width:44px; height:44px; flex:0 0 44px}
+    .brand-mark{width:40px;height:40px;flex-basis:40px}
+    .hero-photo{width:100%}
+    .brand-sub{display:none}
+    /* Still 3 columns on mobile, like the reference */
+    .masonry{gap:14px}
+    .portfolio-col{gap:16px}
+    .portfolio-col:nth-child(2){margin-top:22px}
+    .work-item{border-radius:3px}
+    .work-item img{border-radius:3px}
+    .admin-panel{padding:22px}
+    .admin-actions{width:100%}
+    .admin-actions .btn{flex:1 1 100%}
+    .signin-card{padding:34px 22px 28px}
+    .portfolio-page{padding:32px 0 60px}
+    .portfolio-top{flex-direction:column; align-items:stretch}
+    .btn-back{width:100%}
+    .hero-actions .btn{flex:1 1 100%}
+    .service-card{padding:32px 26px}
+    .footer-row{flex-direction:column; align-items:flex-start}
+  }
+  /* ---------- Bottom navigation, like Meli-Melo ---------- */
+  body{padding-bottom:calc(88px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+  .nav-links{
+    position:fixed; left:0; right:0; bottom:0; z-index:80;
+    display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2px;
+    background:#050505; border-top:1px solid rgba(255,255,255,.14);
+    padding:8px max(8px,env(safe-area-inset-right,0px)) calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))) max(8px,env(safe-area-inset-left,0px));
+    box-shadow:0 -10px 30px rgba(0,0,0,.28);
+  }
+  .nav-links a{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+    min-height:58px; padding:7px 2px; border-radius:12px;
+    color:#fff; font-size:.78rem; font-weight:600; line-height:1; text-align:center;
+  }
+  .nav-links a svg{width:23px; height:23px; flex:0 0 23px}
+  .nav-links a:hover{background:rgba(28,86,134,.55); color:#fff}
+  .nav-links a.active{background:var(--blue); color:#fff}
+  .nav-signin-mobile{display:none !important}
+  .burger{display:none !important}
+  .btn-signin{display:inline-flex !important}
+  .booking-nextbar{bottom:calc(74px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+  .toast{bottom:calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+  @media (max-width:640px){
+    .nav-links a{font-size:.68rem; min-height:56px}
+    .nav-links a svg{width:21px; height:21px; flex-basis:21px}
+    .btn-signin{padding:12px 14px; font-size:.92rem}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <span aria-hidden="true" style="margin-right:auto"></span>
+    <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+      <a href="#home" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></svg><span>Home</span></a>
+      <a href="#about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.2-6 8-6s6.5 2 8 6"/></svg><span>About</span></a>
+      <a href="#portfolio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 15-4.5-4.5L9 18"/></svg><span>Portfolio</span></a>
+      <a href="#services"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="14" r="3.6"/></svg><span>Services</span></a>
+      <button class="nav-signin-mobile" id="signInBtnMobile" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        <span id="signInLabelMobile">Sign In</span>
+      </button>
+    </nav>
+    <button class="btn btn-signin" id="signInBtn" type="button" aria-label="Sign in as Steeve">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      <span id="signInLabel">Sign In</span>
+    </button>
+    <a class="btn btn-book" href="#book">Book Now</a>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+<div id="homeView">
+<main>
+  <!-- Hero -->
+  <section class="hero" id="home">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="hero-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11Z"/><circle cx="12" cy="10" r="2.8"/></svg>
+          Miami, FL
+        </span>
+        <h1>Hi, I&rsquo;m Steeve.</h1>
+        <div class="hero-actions">
+          <a class="btn btn-light" href="#portfolio">View My Work</a>
+          <a class="btn btn-outline" href="#contact">Get In Touch</a>
+        </div>
+        <div class="hero-meta">
+          <span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="14" r="3.6"/></svg>
+            Photographer
+          </span>
+          <span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="m16 11 5-3v9l-5-3"/></svg>
+            Videographer
+          </span>
+          <a href="https://www.instagram.com/steeve_phtg/" target="_blank" rel="noopener" aria-label="Open Steeve on Instagram">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg>
+            @steeve_phtg
+          </a>
+        </div>
+      </div>
+      <figure class="hero-photo" style="margin:0">
+        <img src="steeve.jpg" alt="Steeve Photographer" />
+      </figure>
+    </div>
+  </section>
+  <!-- About -->
+  <section class="section" id="about">
+    <div class="wrap">
+    <div class="about-grid">
+      <div class="about-photo reveal">
+        <img id="aboutPhoto" src="steeve.jpg" alt="Steeve Photographer" loading="lazy" />
+      </div>
+      <div class="about-copy reveal">
+        <p class="kicker">About</p>
+        <h2 id="aboutTitle">Where moments fall in love with forever</h2>
+        <div id="aboutText">
+          <p>I&rsquo;m <strong>Steeve</strong>, a Miami photographer and videographer with a heart for real emotions — the laughter you can&rsquo;t fake, the look that says everything, and the little moments that become priceless with time.</p>
+          <p>Through my lens, your story becomes more than a photo or a video. It becomes a feeling you can return to, a memory that still gives you butterflies, and a piece of forever made just for you. Let&rsquo;s create something beautiful together.</p>
+        </div>
+        <div class="chips">
+          <a class="chip" href="https://www.instagram.com/steeve_phtg/" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg>
+            @steeve_phtg
+          </a>
+          <span class="chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11Z"/><circle cx="12" cy="10" r="2.8"/></svg>
+            Miami, FL
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="about-editor" id="aboutEditor" hidden>
+      <h3>Steeve, edit your About</h3>
+      <p class="about-editor-copy">Choose a photo and the website will automatically center, crop and place it beautifully in the circle. Then write your title and text, and save.</p>
+      <div class="about-editor-grid">
+        <div class="about-editor-preview">
+          <img id="aboutEditorPreview" src="steeve.jpg" alt="About photo preview" />
+          <button class="btn btn-add" id="aboutPhotoBtn" type="button">Upload Photo</button>
+          <input type="file" id="aboutPhotoInput" accept="image/*" hidden />
+        </div>
+        <div>
+          <label class="field-label" for="aboutTitleInput">Title</label>
+          <input class="field-input" id="aboutTitleInput" type="text" maxlength="90" value="Where moments fall in love with forever" />
+          <label class="field-label" for="aboutTextInput">Text</label>
+          <textarea class="field-input" id="aboutTextInput" maxlength="1600">I’m Steeve, a Miami photographer and videographer with a heart for real emotions — the laughter you can’t fake, the look that says everything, and the little moments that become priceless with time.
+
+Through my lens, your story becomes more than a photo or a video. It becomes a feeling you can return to, a memory that still gives you butterflies, and a piece of forever made just for you. Let’s create something beautiful together.</textarea>
+          <div class="about-editor-actions">
+            <button class="btn btn-add" id="aboutSaveBtn" type="button">Save About</button>
+          </div>
+          <p class="about-editor-status" id="aboutEditorStatus" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+    </div>
+  </section>
+  <!-- Services -->
+  <section class="section services" id="services">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="kicker">Services</p>
+        <h2>What I do</h2>
+        <p>Photo, video, or both together — based in Miami, FL. Message me on Instagram to talk about your project and book your date.</p>
+      </div>
+      <div class="service-grid">
+        <article class="service-card reveal">
+          <div class="service-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="14" r="3.6"/></svg>
+          </div>
+          <h3>Photography</h3>
+          <p>Clean, sharp photos that capture you at your best — portraits and special moments, shot with care and delivered ready to share.</p>
+        </article>
+        <article class="service-card reveal">
+          <div class="service-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="m16 11 5-3v9l-5-3"/></svg>
+          </div>
+          <h3>Videography</h3>
+          <p>Video that moves with your story — smooth, professional footage that brings your moment back to life every time you press play.</p>
+        </article>
+      </div>
+      <div style="text-align:center; margin-top:36px">
+        <a class="btn btn-light" href="#book">Book a Session</a>
+      </div>
+      <div class="steps reveal">
+        <div class="step">
+          <div class="step-num">01</div>
+          <h3>Message me</h3>
+          <p>Send me a message on Instagram at @steeve_phtg and tell me what you have in mind.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <h3>Plan your shoot</h3>
+          <p>We pick the date, the place in Miami, and the style that fits your vision.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <h3>Get your photos &amp; video</h3>
+          <p>Shoot day, then your finished photos and video — ready to keep and share.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- Contact -->
+  <section class="section contact" id="contact">
+    <div class="wrap reveal">
+      <p class="kicker">Contact</p>
+      <h2>Let&rsquo;s create something<br />together</h2>
+      <p>
+        Ready to book a shoot in Miami, or just want to ask a question?
+        The fastest way to reach me is on Instagram — send me a message and
+        let&rsquo;s talk about your project.
+      </p>
+      <a class="btn btn-blue" href="https://www.instagram.com/steeve_phtg/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg>
+        Message me on Instagram
+      </a>
+      <p class="contact-handle">
+        <a href="https://www.instagram.com/steeve_phtg/" target="_blank" rel="noopener">@steeve_phtg</a>
+        &nbsp;·&nbsp; Miami, FL
+      </p>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap footer-row">
+    <span class="footer-brand">Steeve Photographer</span>
+    <nav aria-label="Footer navigation">
+      <a href="#home">Home</a>
+      <a href="#about">About</a>
+      <a href="#portfolio">Portfolio</a>
+      <a href="#services">Services</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <p class="footer-small">Miami videographer &amp; photographer · Miami, FL · Instagram
+      <a href="https://www.instagram.com/steeve_phtg/" target="_blank" rel="noopener" style="color:#fff;font-weight:600">@steeve_phtg</a>
+    </p>
+  </div>
+</footer>
+</div><!-- /homeView -->
+<!-- Portfolio page (separate view) -->
+<div id="portfolioView" class="portfolio-page" hidden>
+  <div class="wrap">
+    <div class="portfolio-top">
+      <div class="portfolio-head">
+        <p class="kicker">Portfolio</p>
+        <h2>View my work</h2>
+        <p>A look at recent moments from my camera — portraits, shoots and behind the scenes in Miami. Tap any photo to see it bigger.</p>
+      </div>
+      <a class="btn btn-back" href="#home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-7-7 7 7 7"/></svg>
+        Back to Home
+      </a>
+    </div>
+    <!-- Admin panel: visible only when Steeve is signed in -->
+    <div class="admin-panel" id="adminPanel" hidden>
+      <div class="admin-copy">
+        <h3>Steeve, manage your portfolio</h3>
+        <p>Add photos from your phone or computer — they appear in the grid right away
+           and every visitor can see them.
+           <span id="adminCount"></span></p>
+      </div>
+      <div class="admin-actions">
+        <button class="btn btn-add" id="addPhotosBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span id="addPhotosLabel">Add Photos</span>
+        </button>
+        <button class="btn btn-signout" id="availabilityBtnPortfolio" type="button">My Availability</button>
+        <button class="btn btn-signout" id="signOutBtn" type="button">Sign Out</button>
+        <input type="file" id="photoInput" accept="image/*" multiple hidden />
+      </div>
+      <p class="admin-status" id="adminStatus" role="status" aria-live="polite"></p>
+    </div>
+    <div class="masonry" id="portfolioGrid">
+      <!-- Photos photo1.jpg to photo50.jpg (same folder) are placed here automatically. -->
+    </div>
+    <p class="portfolio-note">
+      New photos and videos are posted on Instagram first — follow
+      <a href="https://www.instagram.com/steeve_phtg/" target="_blank" rel="noopener">@steeve_phtg</a>
+      to see the latest work.
+    </p>
+    <div class="portfolio-cta">
+      <a class="btn btn-back" href="https://www.instagram.com/steeve_phtg/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg>
+        See more on Instagram
+      </a>
+    </div>
+  </div>
+</div>
+<!-- Booking flow: Select an option -> Select date -> Select time -> Sign in to continue -->
+<div id="bookingView" class="booking-page" hidden>
+  <div class="booking-shell">
+    <div class="booking-top">
+      <button class="booking-back" id="bookingBack" type="button" aria-label="Go back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h2 class="booking-title" id="bookingTitle">Select an option</h2>
+      <span class="cart-wrap" aria-label="Selected option">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg>
+        <span class="cart-badge" id="cartBadge">1</span>
+      </span>
+    </div>
+    <!-- Step 1: options -->
+    <div id="bookStep1">
+      <div class="booking-tools">
+        <button class="btn-tool" id="myAppointmentsBtn" type="button">My Appointments</button>
+        <button class="btn-tool solid" id="addOptionBtn" type="button" hidden>+ Add Option</button>
+        <button class="btn-tool solid" id="myAvailabilityBtn" type="button" hidden>My Availability</button>
+      </div>
+      <div class="avail-reminder" id="availReminder" hidden>
+        <h3>Steeve, set your availability</h3>
+        <p>You have not set your available dates and hours yet, so clients can pick any future day and time. Add the dates and hours when you are available, and clients will only be able to book those.</p>
+        <button class="btn-tool solid" id="availReminderBtn" type="button">Set My Availability</button>
+      </div>
+      <p class="booking-status" id="optionsStatus" role="status" aria-live="polite"></p>
+      <div class="bookings-received" id="bookingsReceived" hidden>
+        <h3>Bookings received</h3>
+        <p>Every reservation clients confirm on this page appears here for you, Steeve.</p>
+        <div id="bookingsReceivedList"></div>
+      </div>
+      <div class="option-list" id="optionList"></div>
+    </div>
+    <!-- Step 2: date -->
+    <div id="bookStep2" hidden>
+      <div class="cal-head">
+        <h3 class="cal-month" id="calMonth"></h3>
+        <button class="btn-tool" id="calToday" type="button">Today</button>
+        <button class="cal-nav" id="calPrev" type="button" aria-label="Previous month">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <button class="cal-nav" id="calNext" type="button" aria-label="Next month">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <p class="avail-note" id="calNote" hidden></p>
+    </div>
+    <!-- Step 3: time -->
+    <div id="bookStep3" hidden>
+      <p class="time-date" id="timeDateLabel"></p>
+      <div class="time-group" id="afternoonGroup">
+        <h3>Afternoon (EST)</h3>
+        <div class="time-slots" id="afternoonSlots"></div>
+      </div>
+      <div class="time-group" id="eveningGroup">
+        <h3>Evening (EST)</h3>
+        <div class="time-slots" id="eveningSlots"></div>
+      </div>
+      <p class="empty-note" id="timeEmpty" hidden>Steeve has no available hours on this date. Please go back and choose another date.</p>
+    </div>
+    <!-- Step 4: client sign in to continue -->
+    <div id="bookStep4" hidden>
+      <div class="summary-card" id="bookingSummary"></div>
+      <form class="booking-form" id="clientForm" novalidate>
+        <label class="field-label" for="clientName">Full name</label>
+        <input class="field-input" id="clientName" type="text" autocomplete="name" placeholder="Your name" />
+        <label class="field-label" for="clientEmail">Email</label>
+        <input class="field-input" id="clientEmail" type="email" autocomplete="email" placeholder="you@example.com" />
+        <label class="field-label" for="clientPhone">Phone number</label>
+        <input class="field-input" id="clientPhone" type="tel" autocomplete="tel" placeholder="(305) 555-0123" />
+        <p class="signin-error" id="clientError" role="alert" aria-live="polite"></p>
+      </form>
+    </div>
+    <!-- Confirmation -->
+    <div id="bookStepDone" hidden>
+      <div class="confirm-center">
+        <div class="confirm-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg>
+        </div>
+        <h3>Booking confirmed!</h3>
+        <p>Thank you! Steeve received your reservation. Keep your email and phone number — you can see your appointment anytime in <strong>My Appointments</strong>.</p>
+      </div>
+      <div class="summary-card" id="confirmationSummary"></div>
+      <div class="booking-tools" style="justify-content:center">
+        <button class="btn-tool" id="doneMyAppointments" type="button">My Appointments</button>
+        <a class="btn-tool solid" href="#home" style="display:inline-flex;align-items:center;text-decoration:none">Back to Home</a>
+      </div>
+    </div>
+    <!-- My Appointments (client: email + phone) -->
+    <div id="bookStepMine" hidden>
+      <form class="booking-form" id="mineForm" novalidate>
+        <label class="field-label" for="mineEmail">Email</label>
+        <input class="field-input" id="mineEmail" type="email" autocomplete="email" placeholder="you@example.com" />
+        <label class="field-label" for="minePhone">Phone number</label>
+        <input class="field-input" id="minePhone" type="tel" autocomplete="tel" placeholder="(305) 555-0123" />
+        <p class="signin-error" id="mineError" role="alert" aria-live="polite"></p>
+        <button class="btn-next" id="mineSearch" type="submit">See My Appointments</button>
+      </form>
+      <div id="mineResults" style="margin-top:24px"></div>
+    </div>
+    <!-- My Availability (Steeve signed in) -->
+    <div id="bookStepAvailability" hidden>
+      <p class="avail-intro">Choose a date, then check the hours when you are available that day and press <strong>Save Availability</strong>. Clients will only be able to book the dates and hours you save here. A blue dot means you already saved hours for that day.</p>
+      <div class="cal-head">
+        <h3 class="cal-month" id="availCalMonth"></h3>
+        <button class="btn-tool" id="availCalToday" type="button">Today</button>
+        <button class="cal-nav" id="availCalPrev" type="button" aria-label="Previous month">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <button class="cal-nav" id="availCalNext" type="button" aria-label="Next month">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+      <div class="cal-grid" id="availCalGrid"></div>
+      <p class="time-date" id="availDateLabel" style="margin-top:24px"></p>
+      <p class="booking-status" id="availStatus" role="status" aria-live="polite"></p>
+      <div class="time-group">
+        <h3>Afternoon (EST)</h3>
+        <div class="time-slots" id="availAfternoonSlots"></div>
+      </div>
+      <div class="time-group">
+        <h3>Evening (EST)</h3>
+        <div class="time-slots" id="availEveningSlots"></div>
+      </div>
+      <div class="avail-actions">
+        <button class="btn-tool" id="availSelectAll" type="button">Select all</button>
+        <button class="btn-tool" id="availClearAll" type="button">Clear all</button>
+        <button class="btn-tool danger" id="availMarkUnavailable" type="button">Mark day unavailable</button>
+      </div>
+      <button class="btn-next avail-save" id="availSave" type="button">Save Availability</button>
+      <div class="bookings-received avail-list">
+        <h3>Your available days</h3>
+        <p>Tap a day to change its hours.</p>
+        <div id="availList"></div>
+      </div>
+    </div>
+    <div class="booking-nextbar" id="bookingNextBar">
+      <button class="btn-next" id="bookingNext" type="button" disabled>Next</button>
+    </div>
+  </div>
+</div>
+<!-- Edit / Add booking option (Steeve signed in) -->
+<div class="edit-overlay" id="editOverlay">
+  <div class="edit-card" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <button class="signin-close" id="editClose" type="button" aria-label="Close">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <h2 id="editTitle">Edit Option</h2>
+    <form id="editForm" novalidate>
+      <label class="field-label" for="editName">Option name</label>
+      <input class="field-input" id="editName" type="text" placeholder="Silver package" />
+      <label class="field-label" for="editPrice">Price ($)</label>
+      <input class="field-input" id="editPrice" type="number" min="0" step="1" inputmode="numeric" placeholder="300" />
+      <label class="field-label" for="editDuration">Duration</label>
+      <input class="field-input" id="editDuration" type="text" placeholder="1 hour" />
+      <label class="field-label" for="editDesc">Description</label>
+      <textarea class="field-input" id="editDesc" rows="4" placeholder="Studio/Location — what is included..."></textarea>
+      <p class="signin-error" id="editError" role="alert" aria-live="polite"></p>
+      <div class="edit-actions">
+        <button class="btn btn-signout" id="editCancel" type="button">Cancel</button>
+        <button class="btn btn-blue" id="editSave" type="submit">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+<!-- Sign In (Steeve, Firebase Authentication) -->
+<div class="signin-overlay" id="signInOverlay">
+  <div class="signin-card" id="signInCard" role="dialog" aria-modal="true" aria-labelledby="signInTitle">
+    <button class="signin-close" id="signInClose" type="button" aria-label="Close sign in">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="signin-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+    </div>
+    <h2 id="signInTitle">Sign In</h2>
+    <form id="signInForm" novalidate>
+      <label class="field-label" for="emailInput">Email</label>
+      <input class="field-input" id="emailInput" type="email" autocomplete="username"
+             inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false"
+             aria-describedby="signInError" />
+      <label class="field-label" for="passwordInput">Password</label>
+      <div class="password-wrap">
+        <input class="field-input" id="passwordInput" type="password" autocomplete="current-password"
+               aria-describedby="capsLockWarning signInError" />
+        <button class="password-toggle" id="passwordToggle" type="button"
+                aria-label="Show password" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span id="passwordToggleLabel">Show</span>
+        </button>
+      </div>
+      <p class="caps-warning" id="capsLockWarning" role="alert" hidden>⚠ Caps Lock is on.</p>
+      <p class="signin-error" id="signInError" role="alert" aria-live="polite"></p>
+      <div class="signin-actions">
+        <button class="btn btn-blue" id="signInSubmit" type="submit">Sign In</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span id="toastText"></span>
+  <a href="#portfolio" id="toastAction" hidden>Open Portfolio</a>
+</div>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Portfolio photo enlarged">
+  <button class="lightbox-close" id="lightboxClose" aria-label="Close photo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <figure>
+    <img id="lightboxImg" src="" alt="" />
+    <figcaption>From <a href="https://www.instagram.com/steeve_phtg/" target="_blank" rel="noopener">@steeve_phtg</a> on Instagram</figcaption>
+  </figure>
+</div>
+<script type="module">
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, deleteDoc, doc, setDoc, getDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyDLuFkxZ4Q5aMXkiLx88r_4EJKIsmocqT0",
+  authDomain: "steeve-photographer.firebaseapp.com",
+  projectId: "steeve-photographer",
+  storageBucket: "steeve-photographer.firebasestorage.app",
+  messagingSenderId: "1023622430776",
+  appId: "1:1023622430776:web:b19f8298ff3512d53e26cd"
+};
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+// Two views: Home and a separate Portfolio page (#portfolio)
+var homeView = document.getElementById('homeView');
+var portfolioView = document.getElementById('portfolioView');
+var bookingView = document.getElementById('bookingView');
+var onPortfolio = false;
+var onBooking = false;
+function jumpTop(){ window.scrollTo({top:0, left:0, behavior:'instant'}); }
+function applyRoute(){
+  var hash = window.location.hash;
+  if (hash === '#portfolio') {
+    homeView.hidden = true;
+    portfolioView.hidden = false;
+    bookingView.hidden = true;
+    onPortfolio = true;
+    onBooking = false;
+    document.title = 'Portfolio — Steeve Photographer';
+    jumpTop();
+  } else if (hash === '#book') {
+    homeView.hidden = true;
+    portfolioView.hidden = true;
+    bookingView.hidden = false;
+    onPortfolio = false;
+    onBooking = true;
+    document.title = 'Book — Steeve Photographer';
+    jumpTop();
+    if (typeof resetBookingFlow === 'function') resetBookingFlow();
+  } else {
+    var wasPortfolio = onPortfolio || onBooking;
+    homeView.hidden = false;
+    portfolioView.hidden = true;
+    bookingView.hidden = true;
+    onPortfolio = false;
+    onBooking = false;
+    document.title = 'Steeve Photographer — Miami Videographer & Photographer';
+    if (wasPortfolio) {
+      var target = hash && hash.length > 1 ? document.querySelector(hash) : null;
+      if (target && target.id !== 'home') {
+        target.scrollIntoView({behavior:'instant'});
+      } else {
+        jumpTop();
+      }
+    }
+  }
+}
+window.addEventListener('hashchange', applyRoute);
+applyRoute();
+// Mobile menu
+var burger = document.getElementById('burger');
+var links = document.getElementById('navLinks');
+burger.addEventListener('click', function(){
+  var open = links.classList.toggle('open');
+  burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+});
+links.addEventListener('click', function(e){
+  if (e.target.closest('a, button')) {
+    links.classList.remove('open');
+    burger.setAttribute('aria-expanded', 'false');
+    burger.setAttribute('aria-label', 'Open menu');
+  }
+});
+var bottomLinks = links.querySelectorAll('a');
+function setActiveBottomLink(){
+  var hash = window.location.hash || '#home';
+  var found = false;
+  bottomLinks.forEach(function(link){
+    var active = link.getAttribute('href') === hash;
+    link.classList.toggle('active', active);
+    if (active) found = true;
+  });
+  if (!found && bottomLinks.length) bottomLinks[0].classList.add('active');
+}
+bottomLinks.forEach(function(link){
+  link.addEventListener('click', function(){
+    bottomLinks.forEach(function(item){ item.classList.remove('active'); });
+    link.classList.add('active');
+  });
+});
+window.addEventListener('hashchange', setActiveBottomLink);
+setActiveBottomLink();
+// Portfolio lightbox
+var box = document.getElementById('lightbox');
+var boxImg = document.getElementById('lightboxImg');
+var closeBtn = document.getElementById('lightboxClose');
+var lastFocus = null;
+function openBox(src, alt, trigger){
+  lastFocus = trigger;
+  boxImg.src = src;
+  boxImg.alt = alt;
+  box.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  closeBtn.focus();
+}
+function closeBox(){
+  box.classList.remove('open');
+  document.body.style.overflow = '';
+  if (lastFocus) lastFocus.focus();
+}
+// Delegation so photos Steeve adds later also open in the lightbox
+var portfolioGrid = document.getElementById('portfolioGrid');
+portfolioGrid.addEventListener('click', function(e){
+  var del = e.target.closest('.delete-photo');
+  if (del) { handleDeletePhoto(del); return; }
+  var item = e.target.closest('.work-item');
+  if (!item) return;
+  var img = item.querySelector('img');
+  openBox(item.getAttribute('data-full'), img ? img.alt : '', item);
+});
+closeBtn.addEventListener('click', closeBox);
+box.addEventListener('click', function(e){ if (e.target === box) closeBox(); });
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape' && box.classList.contains('open')) closeBox();
+});
+/* ---------- Sign In for Steeve (Firebase Authentication) ----------
+   Photos he adds are compressed and saved in Firestore
+   (collection "portfolioPhotos"), so every visitor sees them. */
+// Firebase is initialized once at the top of this module script
+// (firebaseConfig, app, auth and db). Steeve signs in with his email +
+// password, checked by Firebase and never written in this code.
+var signInBtn = document.getElementById('signInBtn');
+var signInBtnMobile = document.getElementById('signInBtnMobile');
+var signInLabel = document.getElementById('signInLabel');
+var signInLabelMobile = document.getElementById('signInLabelMobile');
+var overlay = document.getElementById('signInOverlay');
+var signInCard = document.getElementById('signInCard');
+var emailInput = document.getElementById('emailInput');
+var passwordInput = document.getElementById('passwordInput');
+var passwordToggle = document.getElementById('passwordToggle');
+var passwordToggleLabel = document.getElementById('passwordToggleLabel');
+var capsLockWarning = document.getElementById('capsLockWarning');
+var signInError = document.getElementById('signInError');
+var signInSubmit = document.getElementById('signInSubmit');
+var adminPanel = document.getElementById('adminPanel');
+var adminCount = document.getElementById('adminCount');
+var adminStatus = document.getElementById('adminStatus');
+var aboutEditor = document.getElementById('aboutEditor');
+var aboutPhoto = document.getElementById('aboutPhoto');
+var aboutTitle = document.getElementById('aboutTitle');
+var aboutText = document.getElementById('aboutText');
+var aboutEditorPreview = document.getElementById('aboutEditorPreview');
+var aboutPhotoBtn = document.getElementById('aboutPhotoBtn');
+var aboutPhotoInput = document.getElementById('aboutPhotoInput');
+var aboutTitleInput = document.getElementById('aboutTitleInput');
+var aboutTextInput = document.getElementById('aboutTextInput');
+var aboutSaveBtn = document.getElementById('aboutSaveBtn');
+var aboutEditorStatus = document.getElementById('aboutEditorStatus');
+var pendingAboutPhoto = '';
+var aboutEditorDirty = false;
+var addPhotosBtn = document.getElementById('addPhotosBtn');
+var addPhotosLabel = document.getElementById('addPhotosLabel');
+var photoInput = document.getElementById('photoInput');
+var toast = document.getElementById('toast');
+var toastText = document.getElementById('toastText');
+var toastAction = document.getElementById('toastAction');
+var toastTimer = null;
+var lastSignInFocus = null;
+var signingIn = false;
+var signedIn = false;
+var cloudPhotos = []; // [{id, src}] from Firestore, newest first
+function showToast(text, showAction){
+  toastText.textContent = text;
+  toastAction.hidden = !showAction;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 5000);
+}
+toastAction.addEventListener('click', function(){ toast.classList.remove('show'); });
+function setAdminStatus(message, type){
+  adminStatus.textContent = message || '';
+  adminStatus.className = 'admin-status' + (type ? ' ' + type : '');
+}
+function updateAdminCount(){
+  var n = cloudPhotos.length;
+  adminCount.textContent = n
+    ? '(' + n + (n === 1 ? ' photo' : ' photos') + ' added so far.)'
+    : '';
+}
+function updateAuthUI(){
+  document.body.classList.toggle('signed-in', signedIn);
+  adminPanel.hidden = !signedIn;
+  aboutEditor.hidden = !signedIn;
+  signInBtn.classList.toggle('signed-in', signedIn);
+  signInLabel.textContent = signedIn ? 'Steeve ✓' : 'Sign In';
+  signInLabelMobile.textContent = signedIn ? 'Steeve ✓ — Sign Out' : 'Sign In';
+  signInBtn.setAttribute('aria-label', signedIn ? 'Signed in as Steeve. Sign out' : 'Sign in as Steeve');
+  signInBtn.title = signedIn ? 'Sign Out' : '';
+  updateAdminCount();
+}
+function handleSignOut(){
+  signOut(auth).then(function(){
+    setAdminStatus('', '');
+    showToast('Signed out. See you soon, Steeve.', false);
+  }).catch(function(){
+    showToast('Could not sign out. Please try again.', false);
+  });
+}
+function setPasswordVisible(visible){
+  passwordInput.type = visible ? 'text' : 'password';
+  passwordToggleLabel.textContent = visible ? 'Hide' : 'Show';
+  passwordToggle.setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
+  passwordToggle.setAttribute('aria-pressed', visible ? 'true' : 'false');
+}
+passwordToggle.addEventListener('click', function(){
+  setPasswordVisible(passwordInput.type === 'password');
+  passwordInput.focus();
+});
+function updateCapsLockWarning(e){
+  var on = !!(e && e.getModifierState && e.getModifierState('CapsLock'));
+  capsLockWarning.hidden = !on;
+}
+passwordInput.addEventListener('keydown', updateCapsLockWarning);
+passwordInput.addEventListener('keyup', updateCapsLockWarning);
+passwordInput.addEventListener('blur', function(){ capsLockWarning.hidden = true; });
+function openSignIn(){
+  lastSignInFocus = document.activeElement;
+  passwordInput.value = '';
+  setPasswordVisible(false);
+  capsLockWarning.hidden = true;
+  signInError.textContent = '';
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  setTimeout(function(){
+    (emailInput.value ? passwordInput : emailInput).focus();
+  }, 30);
+}
+function closeSignIn(){
+  overlay.classList.remove('open');
+  document.body.style.overflow = '';
+  passwordInput.value = '';
+  setPasswordVisible(false);
+  capsLockWarning.hidden = true;
+  if (lastSignInFocus) lastSignInFocus.focus();
+}
+function onSignInButton(){
+  if (signedIn) handleSignOut();
+  else openSignIn();
+}
+signInBtn.addEventListener('click', onSignInButton);
+signInBtnMobile.addEventListener('click', onSignInButton);
+document.getElementById('signOutBtn').addEventListener('click', handleSignOut);
+document.getElementById('signInClose').addEventListener('click', closeSignIn);
+overlay.addEventListener('click', function(e){ if (e.target === overlay) closeSignIn(); });
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape' && overlay.classList.contains('open')) closeSignIn();
+});
+function shakeCard(){
+  signInCard.classList.remove('shake');
+  void signInCard.offsetWidth;
+  signInCard.classList.add('shake');
+}
+document.getElementById('signInForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  if (signingIn) return;
+  // Clean the email only: remove spaces and invisible characters copied
+  // with it, and use lowercase. The password is never changed.
+  var email = emailInput.value
+    .replace(/[\u200B-\u200D\uFEFF]/g, '')
+    .replace(/\s+/g, '')
+    .toLowerCase();
+  emailInput.value = email;
+  var password = passwordInput.value;
+  if (!email) {
+    signInError.textContent = 'Enter your email.';
+    emailInput.focus();
+    return;
+  }
+  if (!password) {
+    signInError.textContent = 'Enter your password.';
+    passwordInput.focus();
+    return;
+  }
+  signingIn = true;
+  signInSubmit.disabled = true;
+  signInSubmit.textContent = 'Signing in…';
+  signInError.textContent = '';
+  signInWithEmailAndPassword(auth, email, password).then(function(){
+    signingIn = false;
+    signInSubmit.disabled = false;
+    signInSubmit.textContent = 'Sign In';
+    closeSignIn();
+    if (window.location.hash === '#portfolio') {
+      showToast('Welcome, Steeve ✓ Add your photos below.', false);
+    } else {
+      showToast('Welcome, Steeve ✓', true);
+    }
+  }).catch(function(err){
+    signingIn = false;
+    signInSubmit.disabled = false;
+    signInSubmit.textContent = 'Sign In';
+    var code = err && err.code ? err.code : 'auth/unknown';
+    var message;
+    if (code === 'auth/network-request-failed') {
+      message = 'No connection. Check your internet and try again.';
+    } else if (code === 'auth/too-many-requests') {
+      message = 'Too many tries. Wait a moment, then try again.';
+    } else if (code === 'auth/invalid-email') {
+      message = 'That email does not look right. Please check it.';
+    } else if (code.indexOf('api-key') !== -1 ||
+               code === 'auth/app-not-authorized' ||
+               code === 'auth/unauthorized-domain' ||
+               code === 'auth/operation-not-allowed') {
+      message = 'Firebase configuration error. This is not your password.';
+    } else {
+      message = 'Incorrect email or password. Please try again.';
+    }
+    // Always show the real Firebase error code, in parentheses.
+    signInError.textContent = message + ' (' + code + ')';
+    // The password stays in the field after an error, so Steeve can
+    // click Show and check it letter by letter.
+    shakeCard();
+    passwordInput.focus();
+  });
+});
+/* ----- Portfolio photos from Firestore (visible to every visitor) ----- */
+var TRASH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" ' +
+  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7"/></svg>';
+function createAddedItem(photo){
+  var wrap = document.createElement('div');
+  wrap.className = 'work-wrap';
+  wrap.setAttribute('data-id', photo.id);
+  var item = document.createElement('button');
+  item.className = 'work-item';
+  item.type = 'button';
+  item.setAttribute('data-full', photo.src);
+  item.setAttribute('aria-label', 'Enlarge photo added by Steeve');
+  var img = document.createElement('img');
+  img.src = photo.src;
+  img.alt = 'Photo added by Steeve to his portfolio';
+  img.loading = 'lazy';
+  item.appendChild(img);
+  var del = document.createElement('button');
+  del.className = 'delete-photo';
+  del.type = 'button';
+  del.setAttribute('aria-label', 'Delete this added photo');
+  del.innerHTML = TRASH_SVG + '<span class="del-label">Delete?</span>';
+  wrap.appendChild(item);
+  wrap.appendChild(del);
+  return wrap;
+}
+// Photos placed in the same folder as this page: photo1.jpg .. photo50.jpg.
+// Each file that exists is placed automatically; missing files show nothing
+// (no text, no empty frame).
+var staticItems = [];
+function createFileItem(src){
+  var item = document.createElement('button');
+  item.className = 'work-item';
+  item.type = 'button';
+  item.setAttribute('data-full', src);
+  item.setAttribute('aria-label', 'Enlarge photo');
+  var img = document.createElement('img');
+  img.src = src;
+  img.alt = '';
+  img.loading = 'lazy';
+  item.appendChild(img);
+  return item;
+}
+(function loadFilePhotos(){
+  var found = {};
+  var pending = 50;
+  function done(){
+    pending--;
+    if (pending > 0) return;
+    staticItems = [];
+    for (var n = 1; n <= 50; n++) {
+      if (found[n]) staticItems.push(createFileItem('photo' + n + '.jpg'));
+    }
+    renderPhotos();
+  }
+  for (var n = 1; n <= 50; n++) {
+    (function(num){
+      var probe = new Image();
+      probe.onload = function(){ found[num] = true; done(); };
+      probe.onerror = function(){ done(); };
+      probe.src = 'photo' + num + '.jpg';
+    })(n);
+  }
+})();
+// Spread every photo (added + existing) across 3 columns, left to right,
+// so the middle column can start lower — the staggered look of the reference.
+function layoutPortfolio(orderedItems){
+  portfolioGrid.innerHTML = '';
+  var cols = [];
+  for (var c = 0; c < 3; c++) {
+    var col = document.createElement('div');
+    col.className = 'portfolio-col';
+    portfolioGrid.appendChild(col);
+    cols.push(col);
+  }
+  orderedItems.forEach(function(item, i){
+    cols[i % 3].appendChild(item);
+  });
+}
+function renderPhotos(){
+  // Newest added photo first, then photo1.jpg .. photo50.jpg
+  var ordered = cloudPhotos.map(createAddedItem).concat(staticItems);
+  layoutPortfolio(ordered);
+  updateAdminCount();
+}
+function handleDeletePhoto(delBtn){
+  if (!signedIn) return;
+  if (!delBtn.classList.contains('confirm')) {
+    delBtn.classList.add('confirm');
+    clearTimeout(delBtn._confirmTimer);
+    delBtn._confirmTimer = setTimeout(function(){
+      delBtn.classList.remove('confirm');
+    }, 3000);
+    return;
+  }
+  clearTimeout(delBtn._confirmTimer);
+  var wrap = delBtn.closest('.work-wrap');
+  var id = wrap ? wrap.getAttribute('data-id') : null;
+  if (!id) return;
+  delBtn.disabled = true;
+  deleteDoc(doc(db, 'portfolioPhotos', id)).then(function(){
+    setAdminStatus('Photo deleted from your portfolio.', 'success');
+  }).catch(function(){
+    delBtn.disabled = false;
+    delBtn.classList.remove('confirm');
+    setAdminStatus('Could not delete that photo. Please try again.', 'error');
+  });
+}
+// Resize + compress: max 1000px, JPEG 0.75 — small enough for Firestore
+function processPhoto(file){
+  return new Promise(function(resolve, reject){
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){
+      try {
+        var scale = Math.min(1, 1000 / Math.max(img.naturalWidth, img.naturalHeight));
+        var w = Math.max(1, Math.round(img.naturalWidth * scale));
+        var h = Math.max(1, Math.round(img.naturalHeight * scale));
+        var canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        var src = canvas.toDataURL('image/jpeg', 0.75);
+        URL.revokeObjectURL(url);
+        resolve(src);
+      } catch (err) {
+        URL.revokeObjectURL(url);
+        reject(err);
+      }
+    };
+    img.onerror = function(){
+      URL.revokeObjectURL(url);
+      reject(new Error('unreadable'));
+    };
+    img.src = url;
+  });
+}
+/* ---------- About editor: Steeve uploads photo + title + text ----------
+   Saved in Firestore siteContent/about so every visitor sees it. */
+function setAboutEditorStatus(message, type){
+  aboutEditorStatus.textContent = message || '';
+  aboutEditorStatus.className = 'about-editor-status' + (type ? ' ' + type : '');
+}
+function renderAboutContent(data){
+  if (!data) return;
+  if (typeof data.title === 'string' && data.title.trim()) {
+    aboutTitle.textContent = data.title.trim();
+    if (!aboutEditorDirty) aboutTitleInput.value = data.title.trim();
+  }
+  if (typeof data.text === 'string' && data.text.trim()) {
+    aboutText.innerHTML = '';
+    data.text.trim().split(/\n\s*\n/).forEach(function(paragraph){
+      var p = document.createElement('p');
+      p.textContent = paragraph.trim();
+      aboutText.appendChild(p);
+    });
+    if (!aboutEditorDirty) aboutTextInput.value = data.text.trim();
+  }
+  if (typeof data.image === 'string' && data.image.indexOf('data:image/') === 0) {
+    aboutPhoto.src = data.image;
+    if (!pendingAboutPhoto) aboutEditorPreview.src = data.image;
+  }
+}
+function processAboutPhoto(file){
+  return new Promise(function(resolve, reject){
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){
+      try {
+        var side = Math.min(img.naturalWidth, img.naturalHeight);
+        var sx = Math.max(0, Math.round((img.naturalWidth - side) / 2));
+        var sy = Math.max(0, Math.round((img.naturalHeight - side) * 0.30));
+        var size = Math.min(900, side);
+        var canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, size, size);
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+        var src = canvas.toDataURL('image/jpeg', 0.78);
+        URL.revokeObjectURL(url);
+        resolve(src);
+      } catch (err) {
+        URL.revokeObjectURL(url);
+        reject(err);
+      }
+    };
+    img.onerror = function(){
+      URL.revokeObjectURL(url);
+      reject(new Error('unreadable'));
+    };
+    img.src = url;
+  });
+}
+[aboutTitleInput, aboutTextInput].forEach(function(input){
+  input.addEventListener('input', function(){ aboutEditorDirty = true; });
+});
+aboutPhotoBtn.addEventListener('click', function(){ aboutPhotoInput.click(); });
+aboutPhotoInput.addEventListener('change', async function(){
+  var file = aboutPhotoInput.files && aboutPhotoInput.files[0];
+  aboutPhotoInput.value = '';
+  if (!file) return;
+  if (file.type && file.type.indexOf('image/') !== 0) {
+    setAboutEditorStatus('Please choose an image photo.', 'error');
+    return;
+  }
+  aboutPhotoBtn.disabled = true;
+  aboutPhotoBtn.textContent = 'Arranging…';
+  setAboutEditorStatus('', '');
+  try {
+    var src = await processAboutPhoto(file);
+    if (src.length > 900000) throw new Error('too-large');
+    pendingAboutPhoto = src;
+    aboutEditorDirty = true;
+    aboutEditorPreview.src = src;
+    aboutPhoto.src = src;
+    setAboutEditorStatus('Photo arranged beautifully. Click Save About to publish it.', 'success');
+  } catch (err) {
+    setAboutEditorStatus('That photo could not be arranged. Please choose a smaller JPG or PNG photo.', 'error');
+  }
+  aboutPhotoBtn.disabled = false;
+  aboutPhotoBtn.textContent = 'Upload Photo';
+});
+aboutSaveBtn.addEventListener('click', async function(){
+  if (!signedIn) return;
+  var title = aboutTitleInput.value.trim();
+  var text = aboutTextInput.value.trim();
+  if (!title || !text) {
+    setAboutEditorStatus('Please write a title and a text before saving.', 'error');
+    return;
+  }
+  aboutSaveBtn.disabled = true;
+  aboutSaveBtn.textContent = 'Saving…';
+  setAboutEditorStatus('', '');
+  var data = { title: title, text: text, updatedAt: serverTimestamp() };
+  if (pendingAboutPhoto) data.image = pendingAboutPhoto;
+  try {
+    await setDoc(doc(db, 'siteContent', 'about'), data, { merge: true });
+    pendingAboutPhoto = '';
+    aboutEditorDirty = false;
+    renderAboutContent(data);
+    setAboutEditorStatus('About saved. Every visitor can now see your photo, title and text.', 'success');
+    showToast('About saved beautifully.', false);
+  } catch (err) {
+    setAboutEditorStatus('Could not save About. Check the Firestore rules for siteContent, then try again.', 'error');
+  }
+  aboutSaveBtn.disabled = false;
+  aboutSaveBtn.textContent = 'Save About';
+});
+onSnapshot(
+  doc(db, 'siteContent', 'about'),
+  function(snapshot){
+    if (snapshot.exists()) renderAboutContent(snapshot.data() || {});
+  },
+  function(){}
+);
+async function handleFiles(fileList){
+  if (!signedIn || !fileList || !fileList.length) return;
+  var files = Array.prototype.slice.call(fileList);
+  addPhotosBtn.disabled = true;
+  addPhotosLabel.textContent = 'Adding…';
+  setAdminStatus('', '');
+  var added = 0, tooLarge = 0, unreadable = 0, failed = 0;
+  for (var i = 0; i < files.length; i++) {
+    var file = files[i];
+    if (file.type && file.type.indexOf('image/') !== 0) { unreadable++; continue; }
+    var dataUrl;
+    try {
+      dataUrl = await processPhoto(file);
+    } catch (err) {
+      unreadable++;
+      continue;
+    }
+    if (dataUrl.length > 900000) { tooLarge++; continue; }
+    try {
+      await addDoc(collection(db, 'portfolioPhotos'), {
+        image: dataUrl,
+        createdAt: serverTimestamp()
+      });
+      added++;
+    } catch (err) {
+      failed++;
+    }
+  }
+  addPhotosBtn.disabled = false;
+  addPhotosLabel.textContent = 'Add Photos';
+  var messages = [];
+  if (added) messages.push('Added ' + added + (added === 1 ? ' photo' : ' photos') + ' to your portfolio.');
+  if (tooLarge) messages.push('Some photos were too large even after compression. Please choose smaller photos.');
+  if (unreadable) messages.push('Some files could not be read. Please choose JPG or PNG photos.');
+  if (failed) messages.push('Some photos could not be saved. Check your connection and try again.');
+  setAdminStatus(messages.join(' '), (tooLarge || unreadable || failed) ? 'error' : 'success');
+}
+addPhotosBtn.addEventListener('click', function(){ photoInput.click(); });
+photoInput.addEventListener('change', function(){
+  handleFiles(photoInput.files);
+  photoInput.value = '';
+});
+['dragenter', 'dragover'].forEach(function(name){
+  adminPanel.addEventListener(name, function(e){
+    e.preventDefault();
+    adminPanel.classList.add('dragging');
+  });
+});
+['dragleave', 'drop'].forEach(function(name){
+  adminPanel.addEventListener(name, function(e){
+    e.preventDefault();
+    adminPanel.classList.remove('dragging');
+  });
+});
+adminPanel.addEventListener('drop', function(e){
+  if (e.dataTransfer) handleFiles(e.dataTransfer.files);
+});
+// Auth state: only Steeve (signed in) sees the admin panel + delete buttons
+onAuthStateChanged(auth, function(user){
+  signedIn = !!user;
+  updateAuthUI();
+  bookingAuthChanged();
+});
+// Live portfolio photos for everyone, newest first
+onSnapshot(
+  query(collection(db, 'portfolioPhotos'), orderBy('createdAt', 'desc')),
+  function(snapshot){
+    cloudPhotos = [];
+    snapshot.forEach(function(docSnap){
+      var data = docSnap.data() || {};
+      if (typeof data.image === 'string' && data.image.indexOf('data:image/') === 0) {
+        cloudPhotos.push({ id: docSnap.id, src: data.image });
+      }
+    });
+    renderPhotos();
+  },
+  function(){
+    // Keep showing the folder photos if Firestore is unreachable
+    renderPhotos();
+  }
+);
+renderPhotos();
+updateAuthUI();
+/* ---------- Booking flow (options, date, time, client sign-in) ----------
+   Options live in Firestore "bookingOptions" (public read; only Steeve
+   signed in can write). If the collection is empty, the 9 starting
+   options below are shown, and seeded to Firestore when Steeve signs in
+   so he can edit every name, price, duration and description.
+   Confirmed reservations are saved in Firestore "bookings" (only Steeve
+   signed in can read them). Clients find their appointments with their
+   email + phone number through "appointmentLookups": one document whose
+   ID is the SHA-256 hash of email+phone, holding only option/price/date/
+   time — no name, email or phone — readable only by exact document ID. */
+var DEFAULT_OPTIONS = [
+  { name:'Silver package', price:300, duration:'1 hour', image:'steeve.jpg',
+    description:'Studio/Location — A clean one-hour photo session at the studio or on location in Miami. Perfect for portraits and personal shoots.' },
+  { name:'Gold package', price:350, duration:'1 hour', image:'steeve.jpg',
+    description:'Studio/On Location — One hour of shooting with more creative direction, at the studio or on location. Great for bold, editorial-style photos.' },
+  { name:'Platinum package', price:440, duration:'1 hour', image:'steeve.jpg',
+    description:'Studio/On Site · 4 people — A one-hour premium session for up to 4 people, at the studio or on site. Ideal for groups, couples and families.' },
+  { name:'Professional Headshots', price:150, duration:'30 minutes', image:'steeve.jpg',
+    description:'Business Headshots · Studio — A focused 30-minute studio session for sharp, professional headshots for work, LinkedIn and your brand.' },
+  { name:'Package 1', price:375, duration:'1 hour', image:'steeve.jpg',
+    description:'Studio/On Location · Maternity Photo shoot — A gentle one-hour maternity session at the studio or on location, celebrating this special moment.' },
+  { name:'Package 2', price:520, duration:'1 hour 30 minutes', image:'steeve.jpg',
+    description:'Studio/On Location · Maternity photo shoot — A longer 1 hour 30 minute maternity session with more time for outfit changes and creative poses.' },
+  { name:'Photo Event Coverage', price:600, duration:'3 hours', image:'steeve.jpg',
+    description:'On Location — Three hours of photo coverage for your event in Miami: guests, details and the moments you will want to remember.' },
+  { name:'Video Event Recap', price:500, duration:'3 hours', image:'steeve.jpg',
+    description:'On Location — Three hours of video coverage, edited into a recap film that brings your event back to life.' },
+  { name:'Video and Photo Services', price:600, duration:'3 hours', image:'steeve.jpg',
+    description:'On Location — Photo and video together for three hours on location: the complete coverage for events and special days.' }
+];
+var AFTERNOON_TIMES = ['3:00 PM','3:30 PM','4:00 PM','4:30 PM'];
+var EVENING_TIMES = ['5:00 PM','5:30 PM','6:00 PM','6:30 PM','7:00 PM','7:30 PM','8:00 PM','8:30 PM'];
+var OPTION_IMAGES = ['steeve.jpg','steeve.jpg','steeve.jpg',
+  'steeve.jpg','steeve.jpg','steeve.jpg','steeve.jpg',
+  'steeve.jpg','steeve.jpg'];
+var bookingTitle = document.getElementById('bookingTitle');
+var cartBadge = document.getElementById('cartBadge');
+var optionList = document.getElementById('optionList');
+var optionsStatus = document.getElementById('optionsStatus');
+var addOptionBtn = document.getElementById('addOptionBtn');
+var bookingsReceived = document.getElementById('bookingsReceived');
+var bookingsReceivedList = document.getElementById('bookingsReceivedList');
+var bookingNext = document.getElementById('bookingNext');
+var bookingNextBar = document.getElementById('bookingNextBar');
+var stepEls = {
+  1: document.getElementById('bookStep1'),
+  2: document.getElementById('bookStep2'),
+  3: document.getElementById('bookStep3'),
+  4: document.getElementById('bookStep4'),
+  done: document.getElementById('bookStepDone'),
+  mine: document.getElementById('bookStepMine'),
+  availability: document.getElementById('bookStepAvailability')
+};
+var STEP_TITLES = { 1:'Select an option', 2:'Select date', 3:'Select time',
+  4:'Sign in to continue', done:'Booking confirmed', mine:'My Appointments',
+  availability:'My Availability' };
+var bookingStep = 1;
+var cloudOptions = null; // null = not loaded yet; [] = empty collection
+var selectedOption = null;
+var selectedDate = null; // 'YYYY-MM-DD'
+var selectedTime = null;
+var calCursor = new Date(); calCursor.setDate(1);
+var seedingOptions = false;
+var seedAttempted = false;
+var bookingsUnsub = null;
+var confirming = false;
+/* Availability: Firestore "availability", one document per date
+   (ID = YYYY-MM-DD) with {date, times:[...], updatedAt}. Public read;
+   only Steeve signed in can write. Until Steeve saves at least one day
+   with hours, clients keep seeing every future day and every time. */
+var ALL_TIMES = AFTERNOON_TIMES.concat(EVENING_TIMES);
+var availability = {}; // 'YYYY-MM-DD' -> {times:[...]}
+var availCursor = new Date(); availCursor.setDate(1);
+var availSelectedDate = null; // set on first render
+var availDraft = []; // hours checked for availSelectedDate, not yet saved
+var availDirty = false;
+var savingAvailability = false;
+var pendingAvailability = false;
+function hasAvailableDays(){
+  return Object.keys(availability).some(function(k){
+    return availability[k] && availability[k].times && availability[k].times.length;
+  });
+}
+function savedTimesFor(iso){
+  var entry = availability[iso];
+  if (!entry || !Array.isArray(entry.times)) return null;
+  return ALL_TIMES.filter(function(t){ return entry.times.indexOf(t) !== -1; });
+}
+// Hours a client may pick on a date. Once Steeve has saved available
+// days, only his saved hours count; before that, every slot counts
+// except on a day he explicitly marked unavailable.
+function clientTimesFor(iso){
+  var saved = savedTimesFor(iso);
+  if (hasAvailableDays()) return saved || [];
+  if (saved !== null && !saved.length) return [];
+  return ALL_TIMES.slice();
+}
+function isDateBookable(iso, date){
+  var today = new Date(); today.setHours(0,0,0,0);
+  if (date < today) return false;
+  if (hasAvailableDays()) {
+    var saved = savedTimesFor(iso);
+    return !!(saved && saved.length);
+  }
+  var entry = savedTimesFor(iso);
+  return !(entry !== null && !entry.length);
+}
+function updateAvailabilityUI(){
+  var btn = document.getElementById('myAvailabilityBtn');
+  if (btn) btn.hidden = !signedIn;
+  var reminder = document.getElementById('availReminder');
+  if (reminder) reminder.hidden = !(signedIn && !hasAvailableDays());
+}
+function validateSelectionAgainstAvailability(){
+  if (selectedDate) {
+    var parts = selectedDate.split('-');
+    var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    if (!isDateBookable(selectedDate, d)) { selectedDate = null; selectedTime = null; }
+  }
+  if (selectedDate && selectedTime &&
+      clientTimesFor(selectedDate).indexOf(selectedTime) === -1) {
+    selectedTime = null;
+  }
+}
+function esc(str){
+  return String(str == null ? '' : str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function money(price){
+  var n = Number(price) || 0;
+  return '$' + (Math.round(n) === n ? String(Math.round(n)) : n.toFixed(2));
+}
+function digits(str){ return String(str || '').replace(/\D/g,''); }
+function lookupId(email, phone){
+  var text = email.trim().toLowerCase() + '|' + digits(phone);
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function(buf){
+    return Array.prototype.map.call(new Uint8Array(buf), function(b){
+      return b.toString(16).padStart(2,'0');
+    }).join('');
+  });
+}
+function displayOptions(){
+  if (cloudOptions && cloudOptions.length) return cloudOptions;
+  return DEFAULT_OPTIONS.map(function(o, i){
+    return { id:'default-' + i, name:o.name, price:o.price, duration:o.duration,
+             description:o.description, image:o.image, sortOrder:i, isDefault:true };
+  });
+}
+function setOptionsStatus(message, type){
+  optionsStatus.textContent = message || '';
+  optionsStatus.className = 'booking-status' + (type ? ' ' + type : '');
+}
+function renderOptions(){
+  var options = displayOptions();
+  optionList.innerHTML = '';
+  options.forEach(function(opt){
+    var card = document.createElement('div');
+    card.className = 'option-card' + (selectedOption && selectedOption.id === opt.id ? ' selected' : '');
+    card.setAttribute('role','button');
+    card.setAttribute('tabindex','0');
+    card.setAttribute('aria-pressed', selectedOption && selectedOption.id === opt.id ? 'true' : 'false');
+    card.setAttribute('aria-label', 'Select ' + opt.name + ', ' + money(opt.price));
+    card.innerHTML =
+      '<div class="option-main">' +
+        '<p class="option-name">' + esc(opt.name) + '</p>' +
+        '<p class="option-price">' + esc(money(opt.price)) + '</p>' +
+        '<p class="option-meta">Service · ' + esc(opt.duration) + '</p>' +
+        '<p class="option-desc">' + esc(opt.description) + '</p>' +
+        '<button class="show-more" type="button">Show more</button>' +
+        '<div class="option-admin">' +
+          '<button class="btn-mini edit-option" type="button">Edit</button>' +
+          '<button class="btn-mini danger delete-option" type="button">Delete</button>' +
+        '</div>' +
+      '</div>' +
+      '<img class="option-photo" src="' + esc(opt.image || OPTION_IMAGES[0]) + '" alt="" loading="lazy" />';
+    card.addEventListener('click', function(e){
+      if (e.target.closest('.show-more, .edit-option, .delete-option')) return;
+      selectedOption = opt;
+      renderOptions();
+      updateBookingNext();
+    });
+    card.addEventListener('keydown', function(e){
+      if (e.key === 'Enter' || e.key === ' ') {
+        if (e.target === card) { e.preventDefault(); selectedOption = opt; renderOptions(); updateBookingNext(); }
+      }
+    });
+    var desc = card.querySelector('.option-desc');
+    var more = card.querySelector('.show-more');
+    more.addEventListener('click', function(){
+      var open = desc.classList.toggle('expanded');
+      more.textContent = open ? 'Show less' : 'Show more';
+    });
+    card.querySelector('.edit-option').addEventListener('click', function(){ openEditOption(opt); });
+    var delBtn = card.querySelector('.delete-option');
+    delBtn.addEventListener('click', function(){ handleDeleteOption(opt, delBtn); });
+    optionList.appendChild(card);
+  });
+  updateBookingNext();
+}
+function updateBookingNext(){
+  cartBadge.classList.toggle('show', !!selectedOption);
+  if (bookingStep === 1) {
+    bookingNextBar.hidden = false;
+    bookingNext.textContent = 'Next';
+    bookingNext.disabled = !selectedOption;
+  } else if (bookingStep === 2) {
+    bookingNextBar.hidden = false;
+    bookingNext.textContent = 'Next';
+    bookingNext.disabled = !selectedDate;
+  } else if (bookingStep === 3) {
+    bookingNextBar.hidden = false;
+    bookingNext.textContent = 'Next';
+    bookingNext.disabled = !selectedTime;
+  } else if (bookingStep === 4) {
+    bookingNextBar.hidden = false;
+    bookingNext.textContent = confirming ? 'Confirming…' : 'Confirm Booking';
+    bookingNext.disabled = confirming;
+  } else {
+    bookingNextBar.hidden = true;
+  }
+}
+function goToStep(step){
+  bookingStep = step;
+  Object.keys(stepEls).forEach(function(k){
+    stepEls[k].hidden = String(step) !== k;
+  });
+  bookingTitle.textContent = STEP_TITLES[step] || '';
+  if (step === 2) renderCalendar();
+  if (step === 3) renderTimes();
+  if (step === 'availability') renderAvailability();
+  if (step === 4) renderSummary(document.getElementById('bookingSummary'));
+  updateBookingNext();
+  window.scrollTo({top:0, left:0, behavior:'instant'});
+}
+function resetBookingFlow(){
+  if (typeof stepEls === 'undefined' || !stepEls[1]) return;
+  if (pendingAvailability && signedIn) { pendingAvailability = false; goToStep('availability'); }
+  else { pendingAvailability = false; goToStep(1); }
+}
+document.getElementById('bookingBack').addEventListener('click', function(){
+  if (bookingStep === 1 || bookingStep === 'done') {
+    window.location.hash = '#home';
+  } else if (bookingStep === 'mine' || bookingStep === 'availability') {
+    goToStep(1);
+  } else {
+    goToStep(bookingStep - 1);
+  }
+});
+bookingNext.addEventListener('click', function(){
+  if (bookingStep === 1 && selectedOption) goToStep(2);
+  else if (bookingStep === 2 && selectedDate) goToStep(3);
+  else if (bookingStep === 3 && selectedTime) goToStep(4);
+  else if (bookingStep === 4) confirmBooking();
+});
+document.getElementById('myAppointmentsBtn').addEventListener('click', function(){ goToStep('mine'); });
+document.getElementById('myAvailabilityBtn').addEventListener('click', function(){ goToStep('availability'); });
+document.getElementById('availReminderBtn').addEventListener('click', function(){ goToStep('availability'); });
+document.getElementById('availabilityBtnPortfolio').addEventListener('click', function(){
+  pendingAvailability = true;
+  if (window.location.hash === '#book') resetBookingFlow();
+  else window.location.hash = '#book';
+});
+document.getElementById('doneMyAppointments').addEventListener('click', function(){ goToStep('mine'); });
+/* ----- Calendar ----- */
+var calMonth = document.getElementById('calMonth');
+var calGrid = document.getElementById('calGrid');
+function isoDate(d){
+  return d.getFullYear() + '-' +
+    String(d.getMonth() + 1).padStart(2,'0') + '-' +
+    String(d.getDate()).padStart(2,'0');
+}
+function prettyDate(iso){
+  if (!iso) return '';
+  var parts = iso.split('-');
+  var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  return d.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+}
+function renderCalendar(){
+  var year = calCursor.getFullYear(), month = calCursor.getMonth();
+  calMonth.textContent = calCursor.toLocaleDateString('en-US', { month:'long', year:'numeric' });
+  var today = new Date(); today.setHours(0,0,0,0);
+  var firstDow = new Date(year, month, 1).getDay();
+  var daysInMonth = new Date(year, month + 1, 0).getDate();
+  calGrid.innerHTML = '';
+  ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(function(d){
+    var el = document.createElement('div');
+    el.className = 'cal-dow'; el.textContent = d;
+    calGrid.appendChild(el);
+  });
+  for (var i = 0; i < firstDow; i++) {
+    var empty = document.createElement('div');
+    empty.className = 'cal-empty';
+    calGrid.appendChild(empty);
+  }
+  for (var day = 1; day <= daysInMonth; day++) {
+    (function(day){
+      var date = new Date(year, month, day);
+      var iso = isoDate(date);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      var savedDay = savedTimesFor(iso);
+      btn.className = 'cal-day' +
+        (iso === selectedDate ? ' selected' : '') +
+        (date.getTime() === today.getTime() ? ' today' : '') +
+        (savedDay && savedDay.length ? ' has-availability' : '') +
+        (savedDay !== null && !savedDay.length ? ' marked-unavailable' : '');
+      btn.textContent = day;
+      btn.disabled = !isDateBookable(iso, date);
+      btn.setAttribute('aria-label', prettyDate(iso));
+      btn.addEventListener('click', function(){
+        selectedDate = iso;
+        renderCalendar();
+        updateBookingNext();
+      });
+      calGrid.appendChild(btn);
+    })(day);
+  }
+  var calNote = document.getElementById('calNote');
+  if (hasAvailableDays()) {
+    var anyFuture = Object.keys(availability).some(function(k){
+      var p = k.split('-');
+      return isDateBookable(k, new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])));
+    });
+    calNote.hidden = false;
+    calNote.textContent = anyFuture
+      ? 'Only the days Steeve is available can be selected.'
+      : 'Steeve has no available dates right now. Please message him on Instagram @steeve_phtg.';
+  } else {
+    calNote.hidden = true;
+    calNote.textContent = '';
+  }
+}
+document.getElementById('calPrev').addEventListener('click', function(){
+  calCursor.setMonth(calCursor.getMonth() - 1); renderCalendar();
+});
+document.getElementById('calNext').addEventListener('click', function(){
+  calCursor.setMonth(calCursor.getMonth() + 1); renderCalendar();
+});
+document.getElementById('calToday').addEventListener('click', function(){
+  calCursor = new Date(); calCursor.setDate(1); renderCalendar();
+});
+/* ----- Times ----- */
+function renderTimeGroup(containerId, times){
+  var box = document.getElementById(containerId);
+  box.innerHTML = '';
+  times.forEach(function(t){
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'time-slot' + (selectedTime === t ? ' selected' : '');
+    btn.textContent = t;
+    btn.addEventListener('click', function(){
+      selectedTime = t;
+      renderTimes();
+      updateBookingNext();
+    });
+    box.appendChild(btn);
+  });
+}
+function renderTimes(){
+  document.getElementById('timeDateLabel').textContent = prettyDate(selectedDate);
+  var allowed = selectedDate ? clientTimesFor(selectedDate) : ALL_TIMES;
+  if (selectedTime && allowed.indexOf(selectedTime) === -1) selectedTime = null;
+  var afternoon = AFTERNOON_TIMES.filter(function(t){ return allowed.indexOf(t) !== -1; });
+  var evening = EVENING_TIMES.filter(function(t){ return allowed.indexOf(t) !== -1; });
+  document.getElementById('afternoonGroup').hidden = !afternoon.length;
+  document.getElementById('eveningGroup').hidden = !evening.length;
+  document.getElementById('timeEmpty').hidden = !!allowed.length;
+  renderTimeGroup('afternoonSlots', afternoon);
+  renderTimeGroup('eveningSlots', evening);
+}
+/* ----- Steeve: My Availability ----- */
+function setAvailStatus(message, type){
+  var el = document.getElementById('availStatus');
+  el.textContent = message || '';
+  el.className = 'booking-status' + (type ? ' ' + type : '');
+}
+function selectAvailDate(iso){
+  availSelectedDate = iso;
+  var saved = savedTimesFor(iso);
+  availDraft = saved ? saved.slice() : [];
+  availDirty = false;
+  renderAvailability();
+}
+function renderAvailCalendar(){
+  var year = availCursor.getFullYear(), month = availCursor.getMonth();
+  document.getElementById('availCalMonth').textContent =
+    availCursor.toLocaleDateString('en-US', { month:'long', year:'numeric' });
+  var today = new Date(); today.setHours(0,0,0,0);
+  var firstDow = new Date(year, month, 1).getDay();
+  var daysInMonth = new Date(year, month + 1, 0).getDate();
+  var grid = document.getElementById('availCalGrid');
+  grid.innerHTML = '';
+  ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(function(d){
+    var el = document.createElement('div');
+    el.className = 'cal-dow'; el.textContent = d;
+    grid.appendChild(el);
+  });
+  for (var i = 0; i < firstDow; i++) {
+    var empty = document.createElement('div');
+    empty.className = 'cal-empty';
+    grid.appendChild(empty);
+  }
+  for (var day = 1; day <= daysInMonth; day++) {
+    (function(day){
+      var date = new Date(year, month, day);
+      var iso = isoDate(date);
+      var saved = savedTimesFor(iso);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cal-day' +
+        (iso === availSelectedDate ? ' selected' : '') +
+        (date.getTime() === today.getTime() ? ' today' : '') +
+        (saved && saved.length ? ' has-availability' : '') +
+        (saved !== null && !saved.length ? ' marked-unavailable' : '');
+      btn.textContent = day;
+      btn.disabled = date < today;
+      btn.setAttribute('aria-label', prettyDate(iso) +
+        (saved && saved.length ? ' — ' + saved.length + ' available hours saved' :
+         saved !== null ? ' — marked unavailable' : ''));
+      btn.addEventListener('click', function(){ selectAvailDate(iso); });
+      grid.appendChild(btn);
+    })(day);
+  }
+}
+function renderAvailTimeGroup(containerId, times){
+  var box = document.getElementById(containerId);
+  box.innerHTML = '';
+  times.forEach(function(t){
+    var on = availDraft.indexOf(t) !== -1;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'time-slot' + (on ? ' selected' : '');
+    btn.textContent = t;
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.setAttribute('aria-label', t + (on ? ' available' : ' not available'));
+    btn.addEventListener('click', function(){
+      var idx = availDraft.indexOf(t);
+      if (idx === -1) availDraft.push(t); else availDraft.splice(idx, 1);
+      availDirty = true;
+      renderAvailability();
+      setAvailStatus('Unsaved changes — press Save Availability to publish these hours.', '');
+    });
+    box.appendChild(btn);
+  });
+}
+function renderAvailList(){
+  var list = document.getElementById('availList');
+  var todayIso = isoDate(new Date());
+  var days = Object.keys(availability).filter(function(k){
+    var saved = savedTimesFor(k);
+    return k >= todayIso && saved && saved.length;
+  }).sort();
+  if (!days.length) {
+    list.innerHTML = '<p class="empty-note">No available days saved yet. Choose a date above, check your hours, and press Save Availability.</p>';
+    return;
+  }
+  list.innerHTML = '';
+  days.forEach(function(iso){
+    var saved = savedTimesFor(iso);
+    var item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'avail-item';
+    item.innerHTML = '<strong>' + esc(prettyDate(iso)) + '</strong>' +
+      '<p>' + esc(saved.join(' · ')) + ' (EST)</p>';
+    item.addEventListener('click', function(){
+      var p = iso.split('-');
+      availCursor = new Date(Number(p[0]), Number(p[1]) - 1, 1);
+      selectAvailDate(iso);
+      window.scrollTo({top:0, left:0, behavior:'instant'});
+    });
+    list.appendChild(item);
+  });
+}
+function renderAvailability(){
+  if (!availSelectedDate) {
+    availSelectedDate = isoDate(new Date());
+    var saved = savedTimesFor(availSelectedDate);
+    availDraft = saved ? saved.slice() : [];
+  }
+  renderAvailCalendar();
+  document.getElementById('availDateLabel').textContent = prettyDate(availSelectedDate);
+  if (!availDirty) {
+    var savedNow = savedTimesFor(availSelectedDate);
+    if (savedNow && savedNow.length) {
+      setAvailStatus(savedNow.length + (savedNow.length === 1 ? ' hour' : ' hours') +
+        ' saved as available on this day. Change the hours below, then press Save Availability.', 'success');
+    } else if (savedNow !== null) {
+      setAvailStatus('This day is marked unavailable. Check hours below and press Save Availability to open it.', '');
+    } else {
+      setAvailStatus('No hours saved for this day yet. Check the hours when you are available, then press Save Availability.', '');
+    }
+  }
+  renderAvailTimeGroup('availAfternoonSlots', AFTERNOON_TIMES);
+  renderAvailTimeGroup('availEveningSlots', EVENING_TIMES);
+  renderAvailList();
+  var saveBtn = document.getElementById('availSave');
+  saveBtn.disabled = savingAvailability;
+  saveBtn.textContent = savingAvailability ? 'Saving…' : 'Save Availability';
+}
+function saveAvailability(markUnavailable){
+  if (!signedIn || savingAvailability || !availSelectedDate) return;
+  var times = markUnavailable ? [] :
+    ALL_TIMES.filter(function(t){ return availDraft.indexOf(t) !== -1; });
+  savingAvailability = true;
+  renderAvailability();
+  setDoc(doc(db, 'availability', availSelectedDate), {
+    date: availSelectedDate,
+    times: times,
+    updatedAt: serverTimestamp()
+  }).then(function(){
+    savingAvailability = false;
+    availDraft = times.slice();
+    availDirty = false;
+    availability[availSelectedDate] = { times: times.slice() };
+    validateSelectionAgainstAvailability();
+    updateAvailabilityUI();
+    renderAvailability();
+    setAvailStatus(times.length
+      ? 'Saved ✓ Clients can now book ' + prettyDate(availSelectedDate) + ' at ' + times.join(', ') + ' (EST).'
+      : 'Saved ✓ ' + prettyDate(availSelectedDate) + ' is marked unavailable — clients cannot book that day.',
+      'success');
+    showToast('Availability saved ✓', false);
+  }).catch(function(){
+    savingAvailability = false;
+    renderAvailability();
+    setAvailStatus('Could not save your availability. Check your connection and the Firestore rules for availability, then try again.', 'error');
+  });
+}
+document.getElementById('availCalPrev').addEventListener('click', function(){
+  availCursor.setMonth(availCursor.getMonth() - 1); renderAvailCalendar();
+});
+document.getElementById('availCalNext').addEventListener('click', function(){
+  availCursor.setMonth(availCursor.getMonth() + 1); renderAvailCalendar();
+});
+document.getElementById('availCalToday').addEventListener('click', function(){
+  availCursor = new Date(); availCursor.setDate(1);
+  selectAvailDate(isoDate(new Date()));
+});
+document.getElementById('availSelectAll').addEventListener('click', function(){
+  availDraft = ALL_TIMES.slice(); availDirty = true; renderAvailability();
+  setAvailStatus('All hours checked — press Save Availability to publish them.', '');
+});
+document.getElementById('availClearAll').addEventListener('click', function(){
+  availDraft = []; availDirty = true; renderAvailability();
+  setAvailStatus('All hours cleared — press Save Availability, or Mark day unavailable.', '');
+});
+document.getElementById('availMarkUnavailable').addEventListener('click', function(){
+  availDraft = [];
+  saveAvailability(true);
+});
+document.getElementById('availSave').addEventListener('click', function(){ saveAvailability(false); });
+/* ----- Summary + confirm ----- */
+function summaryHTML(client){
+  var rows =
+    '<div class="summary-row"><span>Option</span><span>' + esc(selectedOption ? selectedOption.name : '') + '</span></div>' +
+    '<div class="summary-row"><span>Price</span><span>' + esc(selectedOption ? money(selectedOption.price) : '') + '</span></div>' +
+    '<div class="summary-row"><span>Duration</span><span>' + esc(selectedOption ? selectedOption.duration : '') + '</span></div>' +
+    '<div class="summary-row"><span>Date</span><span>' + esc(prettyDate(selectedDate)) + '</span></div>' +
+    '<div class="summary-row"><span>Time</span><span>' + esc(selectedTime || '') + ' (EST)</span></div>';
+  if (client) {
+    rows +=
+      '<div class="summary-row"><span>Name</span><span>' + esc(client.name) + '</span></div>' +
+      '<div class="summary-row"><span>Email</span><span>' + esc(client.email) + '</span></div>' +
+      '<div class="summary-row"><span>Phone</span><span>' + esc(client.phone) + '</span></div>';
+  }
+  return '<h3>Your appointment</h3>' + rows;
+}
+function renderSummary(el){ el.innerHTML = summaryHTML(null); }
+function confirmBooking(){
+  if (confirming || !selectedOption || !selectedDate || !selectedTime) return;
+  var name = document.getElementById('clientName').value.trim();
+  var email = document.getElementById('clientEmail').value.trim().toLowerCase();
+  var phone = document.getElementById('clientPhone').value.trim();
+  var errorEl = document.getElementById('clientError');
+  errorEl.textContent = '';
+  if (!name) { errorEl.textContent = 'Please enter your full name.'; document.getElementById('clientName').focus(); return; }
+  if (!email || email.indexOf('@') < 1) { errorEl.textContent = 'Please enter a valid email.'; document.getElementById('clientEmail').focus(); return; }
+  if (digits(phone).length < 7) { errorEl.textContent = 'Please enter your phone number.'; document.getElementById('clientPhone').focus(); return; }
+  confirming = true;
+  updateBookingNext();
+  addDoc(collection(db, 'bookings'), {
+    optionName: selectedOption.name,
+    price: Number(selectedOption.price) || 0,
+    duration: selectedOption.duration,
+    date: selectedDate,
+    time: selectedTime,
+    clientName: name,
+    clientEmail: email,
+    clientPhone: phone,
+    createdAt: serverTimestamp()
+  }).then(function(){
+    // Private lookup copy for My Appointments (no personal data inside)
+    return lookupId(email, phone).then(function(id){
+      var ref = doc(db, 'appointmentLookups', id);
+      var appointment = {
+        optionName: selectedOption.name,
+        price: Number(selectedOption.price) || 0,
+        duration: selectedOption.duration,
+        date: selectedDate,
+        time: selectedTime
+      };
+      return getDoc(ref).then(function(snap){
+        var existing = (snap.exists() && Array.isArray(snap.data().appointments))
+          ? snap.data().appointments.slice() : [];
+        var alreadySaved = existing.some(function(item){
+          return JSON.stringify(item) === JSON.stringify(appointment);
+        });
+        if (!alreadySaved) existing.push(appointment);
+        return setDoc(ref, { appointments: existing }, { merge: true });
+      });
+    }).catch(function(){ /* Steeve still has the booking in "bookings" */ });
+  }).then(function(){
+    confirming = false;
+    document.getElementById('confirmationSummary').innerHTML =
+      summaryHTML({ name:name, email:email, phone:phone });
+    document.getElementById('mineEmail').value = email;
+    document.getElementById('minePhone').value = phone;
+    goToStep('done');
+  }).catch(function(){
+    confirming = false;
+    updateBookingNext();
+    errorEl.textContent = 'Your booking could not be saved. Check your connection and try again, or message Steeve on Instagram @steeve_phtg.';
+  });
+}
+document.getElementById('clientForm').addEventListener('submit', function(e){
+  e.preventDefault(); confirmBooking();
+});
+/* ----- My Appointments (client email + phone) ----- */
+function bookingItemHTML(b){
+  return '<div class="booking-item">' +
+    '<p><strong>' + esc(b.optionName) + '</strong> · ' + esc(money(b.price)) + ' · ' + esc(b.duration) + '</p>' +
+    '<p>' + esc(prettyDate(b.date)) + ' at ' + esc(b.time) + ' (EST)</p>' +
+    (b.clientName ? '<p>' + esc(b.clientName) + '</p>' : '') +
+    (b.clientEmail ? '<p>' + esc(b.clientEmail) + '</p>' : '') +
+    (b.clientPhone ? '<p>' + esc(b.clientPhone) + '</p>' : '') +
+  '</div>';
+}
+document.getElementById('mineForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var email = document.getElementById('mineEmail').value.trim().toLowerCase();
+  var phone = document.getElementById('minePhone').value.trim();
+  var errorEl = document.getElementById('mineError');
+  var results = document.getElementById('mineResults');
+  var searchBtn = document.getElementById('mineSearch');
+  errorEl.textContent = '';
+  if (!email || email.indexOf('@') < 1) { errorEl.textContent = 'Please enter your email.'; return; }
+  if (digits(phone).length < 7) { errorEl.textContent = 'Please enter your phone number.'; return; }
+  searchBtn.disabled = true;
+  searchBtn.textContent = 'Searching…';
+  results.innerHTML = '';
+  lookupId(email, phone).then(function(id){
+    return getDoc(doc(db, 'appointmentLookups', id));
+  }).then(function(docSnap){
+    searchBtn.disabled = false;
+    searchBtn.textContent = 'See My Appointments';
+    var mine = (docSnap.exists() && Array.isArray(docSnap.data().appointments))
+      ? docSnap.data().appointments.slice() : [];
+    mine.sort(function(a, b){
+      return String(a.date).localeCompare(String(b.date)) ||
+             String(a.time).localeCompare(String(b.time));
+    });
+    if (!mine.length) {
+      results.innerHTML = '<p class="empty-note">No appointment found with this email and phone number. ' +
+        'Check that you typed the same email and phone number you used when you booked.</p>';
+      return;
+    }
+    results.innerHTML = mine.map(bookingItemHTML).join('');
+  }).catch(function(){
+    searchBtn.disabled = false;
+    searchBtn.textContent = 'See My Appointments';
+    errorEl.textContent = 'Could not load your appointments. Check your connection and try again.';
+  });
+});
+/* ----- Steeve: edit / add / delete options ----- */
+var editOverlay = document.getElementById('editOverlay');
+var editingOption = null; // null = adding a new option
+function openEditOption(opt){
+  editingOption = opt || null;
+  document.getElementById('editTitle').textContent = opt ? 'Edit Option' : 'Add Option';
+  document.getElementById('editName').value = opt ? opt.name : '';
+  document.getElementById('editPrice').value = opt ? opt.price : '';
+  document.getElementById('editDuration').value = opt ? opt.duration : '';
+  document.getElementById('editDesc').value = opt ? opt.description : '';
+  document.getElementById('editError').textContent = '';
+  editOverlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  setTimeout(function(){ document.getElementById('editName').focus(); }, 30);
+}
+function closeEditOption(){
+  editOverlay.classList.remove('open');
+  document.body.style.overflow = '';
+  editingOption = null;
+}
+document.getElementById('editClose').addEventListener('click', closeEditOption);
+document.getElementById('editCancel').addEventListener('click', closeEditOption);
+editOverlay.addEventListener('click', function(e){ if (e.target === editOverlay) closeEditOption(); });
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape' && editOverlay.classList.contains('open')) closeEditOption();
+});
+addOptionBtn.addEventListener('click', function(){ openEditOption(null); });
+function ensureSeeded(){
+  // When Steeve signs in and no options are saved yet, save the 9 starting
+  // options so he can edit or delete each one.
+  if (!signedIn || seedingOptions || seedAttempted) return Promise.resolve();
+  if (cloudOptions === null || cloudOptions.length) return Promise.resolve();
+  seedingOptions = true;
+  seedAttempted = true;
+  return Promise.all(DEFAULT_OPTIONS.map(function(o, i){
+    return setDoc(doc(collection(db, 'bookingOptions')), {
+      name:o.name, price:o.price, duration:o.duration,
+      description:o.description, image:o.image, sortOrder:i,
+      createdAt: serverTimestamp()
+    });
+  })).then(function(){
+    seedingOptions = false;
+  }).catch(function(){
+    seedingOptions = false;
+    seedAttempted = false;
+    setOptionsStatus('Your starting options are shown, but they could not be saved yet. Check the Firestore rules for bookingOptions, then sign in again.', 'error');
+  });
+}
+document.getElementById('editForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  if (!signedIn) return;
+  var name = document.getElementById('editName').value.trim();
+  var price = Number(document.getElementById('editPrice').value);
+  var duration = document.getElementById('editDuration').value.trim();
+  var description = document.getElementById('editDesc').value.trim();
+  var errorEl = document.getElementById('editError');
+  var saveBtn = document.getElementById('editSave');
+  if (!name) { errorEl.textContent = 'Enter the option name.'; return; }
+  if (isNaN(price) || price < 0) { errorEl.textContent = 'Enter the price, for example 300.'; return; }
+  if (!duration) { errorEl.textContent = 'Enter the duration, for example 1 hour.'; return; }
+  saveBtn.disabled = true;
+  saveBtn.textContent = 'Saving…';
+  ensureSeeded().then(function(){
+    var data = { name:name, price:price, duration:duration, description:description };
+    if (editingOption && !editingOption.isDefault) {
+      return setDoc(doc(db, 'bookingOptions', editingOption.id), data, { merge: true });
+    }
+    if (editingOption && editingOption.isDefault) {
+      // Seeding may still be in flight; find the seeded copy by name
+      var match = (cloudOptions || []).filter(function(o){ return o.name === editingOption.name; })[0];
+      if (match) return setDoc(doc(db, 'bookingOptions', match.id), data, { merge: true });
+      data.image = editingOption.image;
+      data.sortOrder = editingOption.sortOrder;
+    } else {
+      var count = displayOptions().length;
+      data.image = OPTION_IMAGES[count % OPTION_IMAGES.length];
+      data.sortOrder = count;
+    }
+    data.createdAt = serverTimestamp();
+    return addDoc(collection(db, 'bookingOptions'), data);
+  }).then(function(){
+    saveBtn.disabled = false;
+    saveBtn.textContent = 'Save';
+    closeEditOption();
+    setOptionsStatus('Option saved. Clients now see the new price.', 'success');
+    showToast('Option saved ✓', false);
+  }).catch(function(){
+    saveBtn.disabled = false;
+    saveBtn.textContent = 'Save';
+    errorEl.textContent = 'Could not save. Check your connection and the Firestore rules, then try again.';
+  });
+});
+function handleDeleteOption(opt, btn){
+  if (!signedIn) return;
+  if (!btn.classList.contains('confirm')) {
+    btn.classList.add('confirm');
+    btn.textContent = 'Delete?';
+    clearTimeout(btn._timer);
+    btn._timer = setTimeout(function(){
+      btn.classList.remove('confirm');
+      btn.textContent = 'Delete';
+    }, 3000);
+    return;
+  }
+  clearTimeout(btn._timer);
+  btn.disabled = true;
+  ensureSeeded().then(function(){
+    var id = opt.id;
+    if (opt.isDefault) {
+      var match = (cloudOptions || []).filter(function(o){ return o.name === opt.name; })[0];
+      if (!match) throw new Error('not-seeded');
+      id = match.id;
+    }
+    return deleteDoc(doc(db, 'bookingOptions', id));
+  }).then(function(){
+    if (selectedOption && selectedOption.name === opt.name) selectedOption = null;
+    setOptionsStatus('Option deleted.', 'success');
+  }).catch(function(){
+    btn.disabled = false;
+    btn.classList.remove('confirm');
+    btn.textContent = 'Delete';
+    setOptionsStatus('Could not delete that option. Check the Firestore rules and try again.', 'error');
+  });
+}
+/* ----- Steeve: bookings received ----- */
+function watchBookings(){
+  if (bookingsUnsub) { bookingsUnsub(); bookingsUnsub = null; }
+  bookingsReceived.hidden = !signedIn;
+  addOptionBtn.hidden = !signedIn;
+  if (!signedIn) return;
+  bookingsUnsub = onSnapshot(
+    query(collection(db, 'bookings'), orderBy('createdAt', 'desc')),
+    function(snapshot){
+      var items = [];
+      snapshot.forEach(function(docSnap){ items.push(docSnap.data() || {}); });
+      bookingsReceivedList.innerHTML = items.length
+        ? items.map(bookingItemHTML).join('')
+        : '<p class="empty-note">No bookings yet. When a client confirms a reservation, it will appear here.</p>';
+    },
+    function(){
+      bookingsReceivedList.innerHTML = '<p class="empty-note">Bookings could not be loaded. Check the Firestore rules for bookings.</p>';
+    }
+  );
+}
+function bookingAuthChanged(){
+  if (typeof optionList === 'undefined' || !optionList) return;
+  renderOptions();
+  watchBookings();
+  ensureSeeded();
+  updateAvailabilityUI();
+  if (!signedIn && bookingStep === 'availability') goToStep(1);
+}
+// Live availability for everyone (clients only see Steeve's saved days/hours)
+onSnapshot(collection(db, 'availability'), function(snapshot){
+  availability = {};
+  snapshot.forEach(function(docSnap){
+    var d = docSnap.data() || {};
+    var times = Array.isArray(d.times)
+      ? ALL_TIMES.filter(function(t){ return d.times.indexOf(t) !== -1; }) : [];
+    availability[docSnap.id] = { times: times };
+  });
+  validateSelectionAgainstAvailability();
+  updateAvailabilityUI();
+  if (bookingStep === 2) renderCalendar();
+  if (bookingStep === 3) renderTimes();
+  if (bookingStep === 'availability') {
+    if (!availDirty && availSelectedDate) {
+      var saved = savedTimesFor(availSelectedDate);
+      availDraft = saved ? saved.slice() : [];
+    }
+    renderAvailability();
+  }
+  updateBookingNext();
+}, function(){
+  // Rules not published yet or offline: keep the open calendar behaviour
+  availability = {};
+  updateAvailabilityUI();
+});
+// Live booking options for everyone
+onSnapshot(
+  query(collection(db, 'bookingOptions'), orderBy('sortOrder', 'asc')),
+  function(snapshot){
+    cloudOptions = [];
+    snapshot.forEach(function(docSnap){
+      var d = docSnap.data() || {};
+      cloudOptions.push({
+        id: docSnap.id,
+        name: d.name || 'Option',
+        price: Number(d.price) || 0,
+        duration: d.duration || '',
+        description: d.description || '',
+        image: d.image || OPTION_IMAGES[0],
+        sortOrder: typeof d.sortOrder === 'number' ? d.sortOrder : 999
+      });
+    });
+    // Keep the client's selection in sync with Steeve's latest prices
+    if (selectedOption) {
+      var fresh = cloudOptions.filter(function(o){ return o.id === selectedOption.id; })[0];
+      if (fresh) selectedOption = fresh;
+    }
+    renderOptions();
+    ensureSeeded();
+  },
+  function(){
+    cloudOptions = [];
+    renderOptions();
+  }
+);
+renderOptions();
+updateAvailabilityUI();
+updateBookingNext();
+// Gentle reveal on scroll
+var revealEls = document.querySelectorAll('.reveal');
+if ('IntersectionObserver' in window) {
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(function(el){ io.observe(el); });
+} else {
+  revealEls.forEach(function(el){ el.classList.add('in'); });
+}
+</script>
+</body>
+</html>
