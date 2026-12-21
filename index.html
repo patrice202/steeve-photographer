@@ -1,15 +1,5 @@
 <!DOCTYPE html>
 
-<!-- Steeve Photographer Website - COMPLETE CODE v11
-
-     Firebase: official modular SDK 10.12.2, exactly as shown in the
-
-     Firebase console. One single module script below, with
-
-     every import at the top and one single initialization.
-
-     Test with VS Code Live Server: 127.0.0.1:5500/index.html -->
-
 <html lang="en">
 
 <head>
@@ -2038,6 +2028,22 @@ Through my lens, your story becomes more than a photo or a video. It becomes a f
 
       <p class="time-date" id="timeDateLabel"></p>
 
+      <div class="time-group" id="nightGroup">
+
+        <h3>Night (EST)</h3>
+
+        <div class="time-slots" id="nightSlots"></div>
+
+      </div>
+
+      <div class="time-group" id="morningGroup">
+
+        <h3>Morning (EST)</h3>
+
+        <div class="time-slots" id="morningSlots"></div>
+
+      </div>
+
       <div class="time-group" id="afternoonGroup">
 
         <h3>Afternoon (EST)</h3>
@@ -2169,6 +2175,22 @@ Through my lens, your story becomes more than a photo or a video. It becomes a f
       <p class="time-date" id="availDateLabel" style="margin-top:24px"></p>
 
       <p class="booking-status" id="availStatus" role="status" aria-live="polite"></p>
+
+      <div class="time-group">
+
+        <h3>Night (EST)</h3>
+
+        <div class="time-slots" id="availNightSlots"></div>
+
+      </div>
+
+      <div class="time-group">
+
+        <h3>Morning (EST)</h3>
+
+        <div class="time-slots" id="availMorningSlots"></div>
+
+      </div>
 
       <div class="time-group">
 
@@ -4150,9 +4172,13 @@ var DEFAULT_OPTIONS = [
 
 ];
 
-var AFTERNOON_TIMES = ['3:00 PM','3:30 PM','4:00 PM','4:30 PM'];
+var NIGHT_TIMES = ['12:00 AM','12:30 AM','1:00 AM','1:30 AM','2:00 AM','2:30 AM','3:00 AM','3:30 AM','4:00 AM','4:30 AM','5:00 AM','5:30 AM'];
 
-var EVENING_TIMES = ['5:00 PM','5:30 PM','6:00 PM','6:30 PM','7:00 PM','7:30 PM','8:00 PM','8:30 PM'];
+var MORNING_TIMES = ['6:00 AM','6:30 AM','7:00 AM','7:30 AM','8:00 AM','8:30 AM','9:00 AM','9:30 AM','10:00 AM','10:30 AM','11:00 AM','11:30 AM'];
+
+var AFTERNOON_TIMES = ['12:00 PM','12:30 PM','1:00 PM','1:30 PM','2:00 PM','2:30 PM','3:00 PM','3:30 PM','4:00 PM','4:30 PM'];
+
+var EVENING_TIMES = ['5:00 PM','5:30 PM','6:00 PM','6:30 PM','7:00 PM','7:30 PM','8:00 PM','8:30 PM','9:00 PM','9:30 PM','10:00 PM','10:30 PM','11:00 PM','11:30 PM'];
 
 var OPTION_IMAGES = ['steeve.jpg','steeve.jpg','steeve.jpg',
 
@@ -4244,7 +4270,7 @@ var confirming = false;
 
    with hours, clients keep seeing every future day and every time. */
 
-var ALL_TIMES = AFTERNOON_TIMES.concat(EVENING_TIMES);
+var ALL_TIMES = NIGHT_TIMES.concat(MORNING_TIMES, AFTERNOON_TIMES, EVENING_TIMES);
 
 var availability = {}; // 'YYYY-MM-DD' -> {times:[...]}
 
@@ -4944,15 +4970,27 @@ function renderTimes(){
 
   if (selectedTime && allowed.indexOf(selectedTime) === -1) selectedTime = null;
 
+  var night = NIGHT_TIMES.filter(function(t){ return allowed.indexOf(t) !== -1; });
+
+  var morning = MORNING_TIMES.filter(function(t){ return allowed.indexOf(t) !== -1; });
+
   var afternoon = AFTERNOON_TIMES.filter(function(t){ return allowed.indexOf(t) !== -1; });
 
   var evening = EVENING_TIMES.filter(function(t){ return allowed.indexOf(t) !== -1; });
+
+  document.getElementById('nightGroup').hidden = !night.length;
+
+  document.getElementById('morningGroup').hidden = !morning.length;
 
   document.getElementById('afternoonGroup').hidden = !afternoon.length;
 
   document.getElementById('eveningGroup').hidden = !evening.length;
 
   document.getElementById('timeEmpty').hidden = !!allowed.length;
+
+  renderTimeGroup('nightSlots', night);
+
+  renderTimeGroup('morningSlots', morning);
 
   renderTimeGroup('afternoonSlots', afternoon);
 
@@ -5203,6 +5241,10 @@ function renderAvailability(){
     }
 
   }
+
+  renderAvailTimeGroup('availNightSlots', NIGHT_TIMES);
+
+  renderAvailTimeGroup('availMorningSlots', MORNING_TIMES);
 
   renderAvailTimeGroup('availAfternoonSlots', AFTERNOON_TIMES);
 
