@@ -724,6 +724,13 @@
   .booking-nextbar{bottom:calc(74px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
   .toast{bottom:calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
   @media (max-width:640px){
+    body{padding-bottom:calc(164px + env(safe-area-inset-bottom,0px))}
+    .nav-links{
+      bottom:calc(76px + env(safe-area-inset-bottom,0px));
+      padding-bottom:8px;
+    }
+    .booking-nextbar{bottom:calc(154px + env(safe-area-inset-bottom,0px))}
+    .toast{bottom:calc(176px + env(safe-area-inset-bottom,0px))}
     .nav-links a{font-size:.68rem; min-height:56px}
     .nav-links a svg{width:21px; height:21px; flex-basis:21px}
     .btn-signin{padding:9px 12px; font-size:.82rem; min-height:42px}
