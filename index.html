@@ -1770,8 +1770,20 @@ function setAboutEditorStatus(message, type){
   aboutEditorStatus.textContent = message || '';
   aboutEditorStatus.className = 'about-editor-status' + (type ? ' ' + type : '');
 }
+var ABOUT_CACHE_KEY = 'steeveAboutContentV1';
+function cacheAboutContent(data){
+  try {
+    var cached = {};
+    try { cached = JSON.parse(localStorage.getItem(ABOUT_CACHE_KEY) || '{}') || {}; } catch (err) {}
+    ['title','text','image'].forEach(function(key){
+      if (typeof data[key] === 'string' && data[key]) cached[key] = data[key];
+    });
+    localStorage.setItem(ABOUT_CACHE_KEY, JSON.stringify(cached));
+  } catch (err) {}
+}
 function renderAboutContent(data){
   if (!data) return;
+  cacheAboutContent(data);
   if (typeof data.title === 'string' && data.title.trim()) {
     aboutTitle.textContent = data.title.trim();
     if (!aboutEditorDirty) aboutTitleInput.value = data.title.trim();
@@ -1844,9 +1856,23 @@ aboutPhotoInput.addEventListener('change', async function(){
     aboutEditorDirty = true;
     aboutEditorPreview.src = src;
     aboutPhoto.src = src;
-    setAboutEditorStatus('Photo arranged beautifully. Click Save About to publish it.', 'success');
+    cacheAboutContent({ image: src });
+    setAboutEditorStatus('Photo arranged beautifully. Saving it permanently…', 'success');
+    await setDoc(doc(db, 'siteContent', 'about'), {
+      image: src,
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+    var savedAbout = await getDoc(doc(db, 'siteContent', 'about'));
+    if (!savedAbout.exists() || savedAbout.data().image !== src) throw new Error('not-saved');
+    pendingAboutPhoto = '';
+    setAboutEditorStatus('Photo saved permanently. Code updates will not change it.', 'success');
+    showToast('About photo saved permanently.', false);
   } catch (err) {
-    setAboutEditorStatus('That photo could not be arranged. Please choose a smaller JPG or PNG photo.', 'error');
+    if (pendingAboutPhoto) {
+      setAboutEditorStatus('Photo is only previewed, not saved yet. Check the Firestore rules for siteContent, then click Save About.', 'error');
+    } else {
+      setAboutEditorStatus('That photo could not be arranged. Please choose a smaller JPG or PNG photo.', 'error');
+    }
   }
   aboutPhotoBtn.disabled = false;
   aboutPhotoBtn.textContent = 'Upload Photo';
@@ -1877,6 +1903,10 @@ aboutSaveBtn.addEventListener('click', async function(){
   aboutSaveBtn.disabled = false;
   aboutSaveBtn.textContent = 'Save About';
 });
+try {
+  var cachedAbout = JSON.parse(localStorage.getItem(ABOUT_CACHE_KEY) || 'null');
+  if (cachedAbout) renderAboutContent(cachedAbout);
+} catch (err) {}
 onSnapshot(
   doc(db, 'siteContent', 'about'),
   function(snapshot){
@@ -2732,12 +2762,35 @@ var editPhotoBtn = document.getElementById('editPhotoBtn');
 var editPhotoInput = document.getElementById('editPhotoInput');
 var deletePhotoBtn = document.getElementById('deletePhotoBtn');
 var editPhotoStatus = document.getElementById('editPhotoStatus');
+async function saveOptionPhotoPermanently(image){
+  if (!editingOption) return false;
+  await ensureSeeded();
+  var id = editingOption.id;
+  if (editingOption.isDefault) {
+    var match = (cloudOptions || []).filter(function(o){ return o.name === editingOption.name; })[0];
+    if (!match) return false;
+    id = match.id;
+  }
+  await setDoc(doc(db, 'bookingOptions', id), { image: image }, { merge: true });
+  var saved = await getDoc(doc(db, 'bookingOptions', id));
+  if (!saved.exists() || saved.data().image !== image) throw new Error('not-saved');
+  editingOption.image = image;
+  return true;
+}
 editPhotoBtn.addEventListener('click', function(){ editPhotoInput.click(); });
-deletePhotoBtn.addEventListener('click', function(){
+deletePhotoBtn.addEventListener('click', async function(){
   pendingOptionPhoto = '__DELETE__';
   editPhotoPreview.src = PACKAGE_PHOTO_PLACEHOLDER;
-  editPhotoStatus.textContent = 'Photo removed. Click Save to confirm.';
+  editPhotoStatus.textContent = 'Removing photo permanently…';
   editPhotoStatus.className = 'option-photo-status success';
+  try {
+    var saved = await saveOptionPhotoPermanently('');
+    editPhotoStatus.textContent = saved
+      ? 'Photo removed permanently. Code updates will not bring it back.'
+      : 'Photo removed. Click Save to confirm.';
+  } catch (err) {
+    editPhotoStatus.textContent = 'Photo is only removed in preview. Click Save to try again.';
+  }
 });
 editPhotoInput.addEventListener('change', async function(){
   var file = editPhotoInput.files && editPhotoInput.files[0];
@@ -2756,10 +2809,16 @@ editPhotoInput.addEventListener('change', async function(){
     if (src.length > 900000) throw new Error('too-large');
     pendingOptionPhoto = src;
     editPhotoPreview.src = src;
-    editPhotoStatus.textContent = 'Photo arranged beautifully. Click Save to publish it.';
+    editPhotoStatus.textContent = 'Photo arranged beautifully. Saving it permanently…';
     editPhotoStatus.className = 'option-photo-status success';
+    var saved = await saveOptionPhotoPermanently(src);
+    editPhotoStatus.textContent = saved
+      ? 'Photo saved permanently. Code updates will not change it.'
+      : 'Photo arranged beautifully. Click Save to publish it.';
   } catch (err) {
-    errorEl.textContent = 'That photo could not be arranged. Please choose a smaller JPG or PNG photo.';
+    errorEl.textContent = pendingOptionPhoto
+      ? 'Photo is only previewed, not saved yet. Click Save to try again.'
+      : 'That photo could not be arranged. Please choose a smaller JPG or PNG photo.';
   }
   editPhotoBtn.disabled = false;
   editPhotoBtn.textContent = 'Upload Photo';
