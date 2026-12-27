@@ -1046,6 +1046,12 @@ Through my lens, your story becomes more than a photo or a video. It becomes a f
         <input class="field-input" id="clientEmail" type="email" autocomplete="email" placeholder="you@example.com" />
         <label class="field-label" for="clientPhone">Phone number</label>
         <input class="field-input" id="clientPhone" type="tel" autocomplete="tel" placeholder="(305) 555-0123" />
+        <label class="field-label" for="clientAddress">Appointment address</label>
+        <div class="address-wrap">
+          <input class="field-input" id="clientAddress" type="text" autocomplete="street-address" placeholder="Start typing the address…" />
+          <div class="address-suggestions" id="addressSuggestions" hidden></div>
+        </div>
+        <p class="address-hint">Start typing and tap the correct address in the list.</p>
         <p class="signin-error" id="clientError" role="alert" aria-live="polite"></p>
       </form>
     </div>
@@ -2754,12 +2760,13 @@ function emailSteeveAboutBooking(booking){
     email: booking.clientEmail,
     _replyto: booking.clientEmail,
     phone: booking.clientPhone,
+    address: booking.address || '',
     option: booking.optionName,
     price: money(booking.price),
     duration: booking.duration,
     date: prettyDate(booking.date),
     time: booking.time + ' (EST)',
-    message: booking.clientName + ' booked ' + booking.optionName + ' for ' + prettyDate(booking.date) + ' at ' + booking.time + ' (EST). Phone: ' + booking.clientPhone + '. Email: ' + booking.clientEmail + '.'
+    message: booking.clientName + ' booked ' + booking.optionName + ' for ' + prettyDate(booking.date) + ' at ' + booking.time + ' (EST). Phone: ' + booking.clientPhone + '. Email: ' + booking.clientEmail + '. Address: ' + (booking.address || '') + '.'
   }).catch(function(){
     // The booking is already saved on the website even if email fails.
   });
@@ -2769,11 +2776,13 @@ function confirmBooking(){
   var name = document.getElementById('clientName').value.trim();
   var email = document.getElementById('clientEmail').value.trim().toLowerCase();
   var phone = document.getElementById('clientPhone').value.trim();
+  var address = document.getElementById('clientAddress').value.trim();
   var errorEl = document.getElementById('clientError');
   errorEl.textContent = '';
   if (!name) { errorEl.textContent = 'Please enter your full name.'; document.getElementById('clientName').focus(); return; }
   if (!email || email.indexOf('@') < 1) { errorEl.textContent = 'Please enter a valid email.'; document.getElementById('clientEmail').focus(); return; }
   if (digits(phone).length < 7) { errorEl.textContent = 'Please enter your phone number.'; document.getElementById('clientPhone').focus(); return; }
+  if (address.length < 8) { errorEl.textContent = 'Please enter the appointment address and tap the correct suggestion.'; document.getElementById('clientAddress').focus(); return; }
   confirming = true;
   updateBookingNext();
   var booking = {
@@ -2785,6 +2794,7 @@ function confirmBooking(){
     clientName: name,
     clientEmail: email,
     clientPhone: phone,
+    address: address,
     status: 'pending',
     createdAt: serverTimestamp()
   };
@@ -2824,6 +2834,58 @@ function confirmBooking(){
     errorEl.textContent = 'Your booking could not be saved. Check your connection and try again, or message Steeve on Instagram @' + currentInstagramUsername + '.';
   });
 }
+/* ----- Address suggestions (OpenStreetMap / Photon, free) ----- */
+(function(){
+  var input = document.getElementById('clientAddress');
+  var box = document.getElementById('addressSuggestions');
+  if (!input || !box) return;
+  var timer = null, lastQuery = '';
+  function formatAddress(props){
+    var parts = [];
+    var street = [props.housenumber, props.street].filter(Boolean).join(' ');
+    if (street) parts.push(street);
+    else if (props.name) parts.push(props.name);
+    if (props.city) parts.push(props.city);
+    if (props.state) parts.push(props.state);
+    if (props.postcode) parts.push(props.postcode);
+    return parts.join(', ');
+  }
+  input.addEventListener('input', function(){
+    var q = input.value.trim();
+    clearTimeout(timer);
+    if (q.length < 4) { box.hidden = true; box.innerHTML = ''; return; }
+    timer = setTimeout(function(){
+      lastQuery = q;
+      fetch('https://photon.komoot.io/api/?q=' + encodeURIComponent(q) +
+            '&limit=6&lat=25.7617&lon=-80.1918&lang=en')
+        .then(function(r){ return r.json(); })
+        .then(function(data){
+          if (input.value.trim() !== lastQuery) return;
+          var seen = {}, items = [];
+          (data.features || []).forEach(function(f){
+            var label = formatAddress(f.properties || {});
+            if (label && !seen[label]) { seen[label] = true; items.push(label); }
+          });
+          if (!items.length) { box.hidden = true; box.innerHTML = ''; return; }
+          box.innerHTML = items.map(function(label){
+            return '<button type="button" class="address-suggestion">' + esc(label) + '</button>';
+          }).join('');
+          box.hidden = false;
+          Array.prototype.forEach.call(box.querySelectorAll('.address-suggestion'), function(btn){
+            btn.addEventListener('click', function(){
+              input.value = btn.textContent;
+              box.hidden = true; box.innerHTML = '';
+              input.focus();
+            });
+          });
+        })
+        .catch(function(){ box.hidden = true; });
+    }, 350);
+  });
+  document.addEventListener('click', function(e){
+    if (!box.contains(e.target) && e.target !== input) box.hidden = true;
+  });
+})();
 document.getElementById('clientForm').addEventListener('submit', function(e){
   e.preventDefault(); confirmBooking();
 });
@@ -2835,6 +2897,7 @@ function bookingItemHTML(b){
     (b.clientName ? '<p>' + esc(b.clientName) + '</p>' : '') +
     (b.clientEmail ? '<p>' + esc(b.clientEmail) + '</p>' : '') +
     (b.clientPhone ? '<p>' + esc(b.clientPhone) + '</p>' : '') +
+    (b.address ? '<p>' + esc(b.address) + '</p>' : '') +
   '</div>';
 }
 document.getElementById('mineForm').addEventListener('submit', function(e){
@@ -3116,6 +3179,7 @@ function historyItemHTML(b){
     '<p>' + esc(b.clientName || '') + '</p>' +
     '<p>' + esc(b.clientEmail || '') + '</p>' +
     '<p>' + esc(b.clientPhone || '') + '</p>' +
+    (b.address ? '<p>' + esc(b.address) + '</p>' : '') +
     (cancelled ? '<p class="cancelled-note">Cancelled by the client</p>' : '') +
     '<div class="booking-actions"><button class="btn-tool" type="button" data-delete-history="' + esc(b.id) + '">Delete</button></div>' +
   '</div>';
@@ -3296,5 +3360,3 @@ if ('IntersectionObserver' in window) {
     </nav>
 </body>
 </html>
- 
- 
