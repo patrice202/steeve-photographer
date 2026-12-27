@@ -1022,6 +1022,10 @@ Through my lens, your story becomes more than a photo or a video. It becomes a f
     <!-- Step 3: time -->
     <div id="bookStep3" hidden>
       <p class="time-date" id="timeDateLabel"></p>
+      <div class="time-group" id="morningGroup">
+        <h3>Morning (EST)</h3>
+        <div class="time-slots" id="morningSlots"></div>
+      </div>
       <div class="time-group" id="afternoonGroup">
         <h3>Afternoon (EST)</h3>
         <div class="time-slots" id="afternoonSlots"></div>
@@ -1088,6 +1092,10 @@ Through my lens, your story becomes more than a photo or a video. It becomes a f
       <div class="cal-grid" id="availCalGrid"></div>
       <p class="time-date" id="availDateLabel" style="margin-top:24px"></p>
       <p class="booking-status" id="availStatus" role="status" aria-live="polite"></p>
+      <div class="time-group">
+        <h3>Morning (EST)</h3>
+        <div class="time-slots" id="availMorningSlots"></div>
+      </div>
       <div class="time-group">
         <h3>Afternoon (EST)</h3>
         <div class="time-slots" id="availAfternoonSlots"></div>
@@ -2111,8 +2119,19 @@ var DEFAULT_OPTIONS = [
   { name:'Video and Photo Services', price:600, duration:'3 hours', image:'steeve.jpg',
     description:'On Location — Photo and video together for three hours on location: the complete coverage for events and special days.' }
 ];
-var AFTERNOON_TIMES = ['3:00 PM','3:30 PM','4:00 PM','4:30 PM'];
-var EVENING_TIMES = ['5:00 PM','5:30 PM','6:00 PM','6:30 PM','7:00 PM','7:30 PM','8:00 PM','8:30 PM'];
+function makeTimes(startHour, endHour){
+  var out = [];
+  for (var h = startHour; h <= endHour; h++) {
+    [0, 30].forEach(function(min){
+      var hour12 = h % 12 === 0 ? 12 : h % 12;
+      out.push(hour12 + ':' + (min === 0 ? '00' : '30') + ' ' + (h < 12 ? 'AM' : 'PM'));
+    });
+  }
+  return out;
+}
+var MORNING_TIMES = makeTimes(0, 11);
+var AFTERNOON_TIMES = makeTimes(12, 16);
+var EVENING_TIMES = makeTimes(17, 23);
 var OPTION_IMAGES = ['steeve.jpg','steeve.jpg','steeve.jpg',
   'steeve.jpg','steeve.jpg','steeve.jpg','steeve.jpg',
   'steeve.jpg','steeve.jpg'];
@@ -2158,7 +2177,7 @@ var confirming = false;
    (ID = YYYY-MM-DD) with {date, times:[...], updatedAt}. Public read;
    only Steeve signed in can write. Until Steeve saves at least one day
    with hours, clients keep seeing every future day and every time. */
-var ALL_TIMES = AFTERNOON_TIMES.concat(EVENING_TIMES);
+var ALL_TIMES = MORNING_TIMES.concat(AFTERNOON_TIMES).concat(EVENING_TIMES);
 var availability = {}; // 'YYYY-MM-DD' -> {times:[...]}
 var availCursor = new Date(); availCursor.setDate(1);
 var availSelectedDate = null; // set on first render
@@ -2508,11 +2527,14 @@ function renderTimes(){
   document.getElementById('timeDateLabel').textContent = prettyDate(selectedDate);
   var allowed = selectedDate ? clientTimesFor(selectedDate) : ALL_TIMES;
   if (selectedTime && allowed.indexOf(selectedTime) === -1) selectedTime = null;
+  var morning = MORNING_TIMES.filter(function(t){ return allowed.indexOf(t) !== -1; });
   var afternoon = AFTERNOON_TIMES.filter(function(t){ return allowed.indexOf(t) !== -1; });
   var evening = EVENING_TIMES.filter(function(t){ return allowed.indexOf(t) !== -1; });
+  document.getElementById('morningGroup').hidden = !morning.length;
   document.getElementById('afternoonGroup').hidden = !afternoon.length;
   document.getElementById('eveningGroup').hidden = !evening.length;
   document.getElementById('timeEmpty').hidden = !!allowed.length;
+  renderTimeGroup('morningSlots', morning);
   renderTimeGroup('afternoonSlots', afternoon);
   renderTimeGroup('eveningSlots', evening);
 }
@@ -2638,6 +2660,7 @@ function renderAvailability(){
       setAvailStatus('No hours saved for this day yet. Check the hours when you are available, then press Save Availability.', '');
     }
   }
+  renderAvailTimeGroup('availMorningSlots', MORNING_TIMES);
   renderAvailTimeGroup('availAfternoonSlots', AFTERNOON_TIMES);
   renderAvailTimeGroup('availEveningSlots', EVENING_TIMES);
   renderAvailList();
